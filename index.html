@@ -203,6 +203,7 @@ textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:
 .pix button[data-m]{border-color:transparent}
 .pix button[data-m="1"],.sw1{background:var(--m1)}.pix button[data-m="2"],.sw2{background:var(--m2)}.pix button[data-m="3"],.sw3{background:var(--m3)}.pix button[data-m="4"],.sw4{background:var(--m4)}.pix button[data-m="5"],.sw5{background:var(--m5)}
 .legend .sw{width:14px;height:14px;border-radius:4px}
+.field{display:block;width:100%;margin-top:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
 </style>
 <main id="v-annee" class="view" hidden>
   <div class="banner" id="yrDemo" hidden><span><b>Données d'exemple.</b> Elles disparaissent dès votre premier soir noté.</span></div>
@@ -225,6 +226,16 @@ textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:
     <textarea id="io-text" placeholder="Collez ici le texte de vos données" style="margin-top:4px;font-size:13px"></textarea>
     <div class="chips"><button type="button" id="io-import">Importer</button><button type="button" id="io-export">Copier mes données</button></div>
     <div class="msg" id="io-msg" role="status" style="margin-top:10px;text-align:left"></div>
+  </section>
+  <section class="card" id="syncCard" hidden>
+    <h3 class="sec">☁️ Synchronisation</h3>
+    <p class="note" style="margin:6px 0 10px">Reliez l'application à votre serveur Cloudflare pour retrouver vos notes sur tous vos appareils. L'adresse et le code restent enregistrés dans ce navigateur.</p>
+    <label class="small muted" for="sync-url">Adresse du serveur</label>
+    <input class="field" type="url" id="sync-url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://daily-mood.exemple.workers.dev">
+    <label class="small muted" for="sync-key" style="display:block;margin-top:10px">Code secret</label>
+    <input class="field" type="password" id="sync-key" autocomplete="off" placeholder="16 caractères ou plus">
+    <div class="chips"><button type="button" id="sync-on">Activer</button><button type="button" id="sync-off" hidden>Désactiver</button></div>
+    <div class="msg" id="sync-msg" role="status" style="margin-top:10px;text-align:left"></div>
   </section>
 </main>
 </div>
@@ -289,7 +300,7 @@ function initStore(){
   storeReady=(async()=>{
     let db=null;
     try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
-    if(!db){S.store='local';S.entries=readLocal();S.loaded=true;setStatus('Enregistré sur cet appareil');afterData();return}
+    if(!db){S.store='local';S.entries=readLocal();S.loaded=true;setStatus('Enregistré sur cet appareil');syncCfg=lsGet(SK,null);afterData();renderSync();syncNow();return}
     S.db=db;S.store='db';setStatus('Chargement…');
     const timer=setTimeout(()=>{if(!S.loaded)setStatus('Données pas encore joignables')},10000);
     db.collection('days').onSnapshot(snap=>{
@@ -377,7 +388,7 @@ async function save(){
     if(S.store==='db')await S.db.doc('days/'+d.date).set(entry);
     S.entries={...S.entries,[d.date]:entry};
     if(S.store==='local'&&!writeLocal())throw new Error('local');
-    S.dirty=false;S.demo=false;renderAll();
+    S.dirty=false;S.demo=false;renderAll();syncNow();
     msg.textContent='';msg.append('Journée enregistrée. ');const a=el('a','', "Voir l'analyse");a.href='#analyse';msg.append(a);
   }catch(e){msg.textContent="L'enregistrement a échoué. Vérifiez votre connexion puis réessayez."}
   saving=false;
@@ -389,7 +400,7 @@ async function removeDay(){
     await storeReady;
     if(S.store==='db')await S.db.doc('days/'+date).delete();
     const m={...S.entries};delete m[date];S.entries=m;
-    if(S.store==='local')writeLocal();
+    if(S.store==='local'){writeLocal();noteRemoved(date);syncNow()}
     S.draft=blank(date);S.dirty=false;S.confirmDel=false;renderAll();$('msg').textContent='Jour supprimé.';
   }catch(e){$('msg').textContent='La suppression a échoué. Réessayez.'}
 }
@@ -545,7 +556,7 @@ async function importData(){
     const m={...S.entries};
     for(const e of list){if(S.store==='db')await S.db.doc('days/'+e.date).set(e);m[e.date]=e}
     S.entries=m;if(S.store==='local'&&!writeLocal())throw new Error('local');
-    S.demo=false;$('io-text').value='';afterData();
+    S.demo=false;$('io-text').value='';afterData();syncNow();
     msg.textContent=list.length+' jour'+(list.length>1?'s importés.':' importé.');
   }catch(e){msg.textContent="L'import a échoué. Réessayez."}
 }
@@ -556,6 +567,55 @@ async function exportData(){
   try{await navigator.clipboard.writeText(txt);msg.textContent=list.length+' jour'+(list.length>1?'s copiés.':' copié.')}
   catch(e){$('io-text').value=txt;$('io-text').select();msg.textContent='Copie automatique impossible : le texte est dans le cadre ci-dessus, copiez-le à la main.'}
 }
+
+/* ---------- Synchronisation (version hors Claude) ---------- */
+const SK='daily-mood-sync',RK='daily-mood-removed';
+let syncCfg=null,syncing=false,syncAgain=false;
+const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function renderSync(text){
+  $('syncCard').hidden=S.store!=='local';
+  $('sync-off').hidden=!syncCfg;$('sync-on').textContent=syncCfg?'Mettre à jour':'Activer';
+  if(syncCfg&&!$('sync-url').value)$('sync-url').value=syncCfg.url;
+  $('sync-key').placeholder=syncCfg?'Code enregistré':'16 caractères ou plus';
+  if(text!=null)$('sync-msg').textContent=text;
+}
+async function syncNow(){
+  if(S.store!=='local'||!syncCfg)return'off';
+  if(syncing){syncAgain=true;return'busy'}
+  syncing=true;setStatus('Synchronisation…');let out='ok';
+  try{
+    const removed=lsGet(RK,[]);
+    const r=await fetch(syncCfg.url+'/sync',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+syncCfg.key},
+      body:JSON.stringify({upsert:Object.values(S.entries),remove:removed})});
+    if(r.status===401)out='code';else if(!r.ok)out='http';
+    else{
+      const st=await r.json(),days=st.days||{},gone=st.removed||{},m={...S.entries};
+      Object.keys(m).forEach(d=>{if(!days[d]&&(gone[d]||0)>=(m[d].ts||0))delete m[d]});
+      Object.values(days).forEach(e=>{const c=cleanEntry(e);if(c&&(!m[c.date]||c.ts>=(m[c.date].ts||0)))m[c.date]=c});
+      S.entries=m;writeLocal();
+      lsSet(RK,lsGet(RK,[]).filter(x=>!removed.some(y=>y.date===x.date&&y.ts===x.ts)));
+      afterData();
+    }
+  }catch(e){out='net'}
+  syncing=false;
+  const hm=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  setStatus(out==='ok'?'Synchronisé':out==='code'?'Code refusé':'Hors ligne');
+  renderSync(out==='ok'?'Synchronisation active. Dernière : '+hm+'.':out==='code'?'Le serveur a refusé le code secret.':out==='http'?"Le serveur a répondu par une erreur. Vérifiez sa configuration.":'Serveur injoignable. Vos notes restent sur cet appareil et repartiront à la prochaine connexion.');
+  if(syncAgain){syncAgain=false;syncNow()}
+  return out;
+}
+async function enableSync(){
+  const url=$('sync-url').value.trim().replace(/\/+$/,''),key=$('sync-key').value||(syncCfg&&syncCfg.key)||'';
+  if(!/^https:\/\/[^\s/]+/.test(url)){renderSync("L'adresse doit commencer par https://");return}
+  if(key.length<16){renderSync('Le code secret doit faire au moins 16 caractères.');return}
+  const before=syncCfg;syncCfg={url,key};renderSync('Connexion…');
+  const out=await syncNow();
+  if(out==='ok'){lsSet(SK,syncCfg);$('sync-key').value=''}
+  else{syncCfg=before;renderSync()}
+}
+function disableSync(){syncCfg=null;try{localStorage.removeItem(SK)}catch(e){}setStatus('Enregistré sur cet appareil');renderSync('Synchronisation désactivée. Vos notes restent sur cet appareil.')}
+function noteRemoved(date){const l=lsGet(RK,[]).filter(x=>x.date!==date);l.push({date,ts:Date.now()});lsSet(RK,l)}
 
 /* ---------- Navigation ---------- */
 function route(){
@@ -568,6 +628,8 @@ function start(saved){
   buildForm();
   if(saved&&saved.draft&&saved.draft.date){S.draft=clone(saved.draft);S.dirty=!!saved.dirty}
   $('demoToggle').addEventListener('click',()=>{S.demo=false;renderAnalyse()});
+  $('sync-on').addEventListener('click',enableSync);$('sync-off').addEventListener('click',disableSync);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
   $('io-import').addEventListener('click',importData);$('io-export').addEventListener('click',exportData);
   $('yrPrev').addEventListener('click',()=>{S.year--;renderYear()});$('yrNext').addEventListener('click',()=>{S.year++;renderYear()});
   addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
