@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Mood</title>
+<meta name="claude:search" content="Journal d'humeur quotidien en français. Chaque soir, on note sa journée sur 5 étoiles puis des facteurs sur 0 à 3 étoiles (sommeil, énergie, alcool, stress, météo, maladie, alimentation, activité, vie sociale, réseaux sociaux) et un cœur pour le sexe et le type de journée. Interface colorée avec émoticônes. Un onglet d'analyse montre les facteurs qui font monter ou baisser l'humeur ; un onglet Année montre la moyenne par mois et une case colorée par jour. Séries de jours sans alcool, sans réseaux sociaux ou sans maladie, et rattrapage des jours oubliés. Suivi d'humeur, mood tracker, corrélations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan : la tombée du jour en couleurs. Colonne unique de téléphone, dégradé violet-rose pour les temps forts, une teinte pastel et une émoticône par facteur. */
+:root{--bg:#f4f0ff;--surface:#ffffff;--ink:#1f1740;--muted:#655d88;--line:#e2dbf5;--star:#e39a0b;--primary:#6b3fd4;--on-primary:#ffffff;--ts:90%;--tl:93%;--grad:linear-gradient(135deg,#5b3fd6,#b13fc4 55%,#f0568a);--m1:#d8463d;--m2:#eda29c;--m3:#cfcbdc;--m4:#93bdf0;--m5:#257de0;--pos:#257de0;--neg:#d8463d;
+--display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#130f26;--surface:#1e1838;--ink:#f0ecff;--muted:#aaa2cf;--line:#342c58;--star:#f4b63c;--primary:#a98bff;--on-primary:#130f26;--ts:42%;--tl:25%;--m1:#e8605a;--m2:#8f4744;--m3:#4a4466;--m4:#2f5d96;--m5:#338ced;--pos:#338ced;--neg:#e8605a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#130f26;--surface:#1e1838;--ink:#f0ecff;--muted:#aaa2cf;--line:#342c58;--star:#f4b63c;--primary:#a98bff;--on-primary:#130f26;--ts:42%;--tl:25%;--m1:#e8605a;--m2:#8f4744;--m3:#4a4466;--m4:#2f5d96;--m5:#338ced;--pos:#338ced;--neg:#e8605a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 48px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.1 1.2-6.6L2.5 9.5l6.6-.9z" stroke-linejoin="round"/></symbol><symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9-9.6C2 7.5 4.2 5 7 5c2 0 3.7 1.1 5 3 1.3-1.9 3-3 5-3 2.8 0 5 2.5 4 5.9-1.5 5-9 9.6-9 9.6z" stroke-linejoin="round"/></symbol></svg>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.brand h1{font-size:21px;font-weight:700;letter-spacing:-.01em;color:var(--primary)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tabs a{text-align:center;text-decoration:none;color:var(--muted);font-weight:600;font-size:14.5px;padding:8px 4px;border-radius:999px}
+.tabs a[aria-current="page"]{background:var(--grad);color:#fff}
+.status{font-size:12.5px;color:var(--muted);text-align:right}
+</style>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><h1>Daily Mood ✨</h1><span class="status" id="status" role="status">Connexion…</span></div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#ce-soir" data-tab="ce-soir" aria-current="page">🌙 Ce soir</a>
+    <a href="#analyse" data-tab="analyse">📊 Analyse</a>
+    <a href="#annee" data-tab="annee">🗓️ Année</a>
+  </nav>
+</header>
+
+<style>
+.view{display:flex;flex-direction:column;gap:14px}
+.hero{position:relative;padding:22px 18px 20px;background:var(--grad);color:#fff;border:0;box-shadow:0 10px 28px -14px #b13fc4}
+.hero :focus-visible{outline-color:#fff}
+.hero .muted{color:rgba(255,255,255,.88)}
+.face{position:absolute;right:16px;top:14px;font-size:46px;line-height:1}
+.hero .day{font-size:13.5px;color:rgba(255,255,255,.88);font-weight:600;text-transform:capitalize}
+.hero h2{font-size:clamp(27px,7.6vw,36px);font-weight:700;letter-spacing:-.02em;margin-top:4px;padding-right:56px}
+.mood{display:flex;gap:2px;margin:16px -6px 4px}
+.mood button{flex:1;max-width:72px;aspect-ratio:1;background:none;border:0;padding:6px;border-radius:14px}
+.mood svg{width:100%;height:100%;fill:rgba(255,255,255,.12);stroke:rgba(255,255,255,.8);stroke-width:1.4;transition:transform .15s}
+.mood button[aria-pressed="true"] svg{fill:#ffd43b;stroke:#ffd43b}
+.mood button:active svg{transform:scale(.88)}
+.moodlabel{min-height:1.45em;font-weight:600}
+.daterow{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:rgba(255,255,255,.9)}
+.daterow input{color-scheme:dark;color:#fff;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:10px;padding:6px 8px;font-size:14px}
+.ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:hsl(var(--h) var(--ts) var(--tl))}
+.q{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 10px;padding:13px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0;padding-top:2px}
+.q .name{font-weight:600;line-height:1.2}
+.q .lvl{grid-column:2/-1;font-size:13.5px;color:var(--muted)}
+.q .lvl:empty{display:none}
+.scale{display:flex;align-items:center;gap:2px}
+.scale button{width:40px;height:40px;border-radius:12px;border:0;background:none;padding:7px;display:grid;place-items:center}
+.scale .zero{border:1.5px solid var(--line);font-weight:600;font-size:14px;color:var(--muted);width:36px;height:36px;margin-right:4px}
+.scale .zero[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.scale svg{width:100%;height:100%;fill:none;stroke:var(--muted);stroke-width:1.5}
+.scale button[aria-pressed="true"] svg{fill:var(--star);stroke:var(--star)}
+.scale .heart{width:48px;height:48px}
+.scale .heart[aria-pressed="true"] svg{fill:#e0457b;stroke:#e0457b}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{border:1.5px solid var(--line);background:none;border-radius:999px;padding:9px 16px;font-weight:600}
+.chips button[aria-pressed="true"]{background:var(--grad);border-color:transparent;color:#fff}
+h3.sec{font-size:17px;font-weight:700}
+textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical}
+.actions{display:flex;flex-direction:column;gap:10px}
+.btn{border:0;border-radius:14px;padding:15px 18px;font-weight:600;font-size:16.5px;background:var(--grad);color:#fff;box-shadow:0 10px 24px -14px #b13fc4}
+.btn.ghost{background:none;box-shadow:none;color:var(--neg);border:1.5px solid var(--line);font-size:15px;padding:11px}
+.msg{min-height:1.45em;text-align:center;font-weight:600}
+.msg a{color:var(--primary)}
+</style>
+<main id="v-ce-soir" class="view">
+  <section class="card hero">
+    <div class="face" id="moodFace" aria-hidden="true">🌙</div>
+    <div class="day" id="heroDay">&nbsp;</div>
+    <h2>Comment était votre journée&nbsp;?</h2>
+    <div class="mood" id="mood" role="group" aria-label="Humeur sur 5 étoiles"></div>
+    <div class="moodlabel" id="moodLabel"><span class="muted">Touchez une étoile</span></div>
+    <label class="daterow" for="f-date">Jour noté <input type="date" id="f-date"></label>
+  </section>
+  <section class="card" id="missedCard" hidden>
+    <h3 class="sec">⏰ Jours à rattraper</h3>
+    <p class="muted small" style="margin:4px 0 0">Touchez un jour pour le remplir, quand vous voulez.</p>
+    <div class="chips" id="missed"></div>
+  </section>
+  <section class="card">
+    <h3 class="sec">✨ Ce qui s'est passé</h3>
+    <p class="muted small" style="margin:4px 0 8px">De 0 à 3 étoiles, et un cœur pour le sexe. Laissez vide ce qui ne s'applique pas.</p>
+    <div id="factors"></div>
+  </section>
+  <section class="card">
+    <h3 class="sec">🗓️ Type de journée</h3>
+    <div class="chips" id="types" role="group" aria-label="Type de journée"></div>
+  </section>
+  <section class="card">
+    <label class="sec" for="f-note" style="font:700 17px/1.1 var(--display)">✍️ Un mot sur la journée</label>
+    <textarea id="f-note" placeholder="Facultatif" maxlength="500"></textarea>
+  </section>
+  <div class="actions">
+    <button class="btn" id="save" type="button">Enregistrer ma journée</button>
+    <div class="msg" id="msg" role="status"></div>
+    <button class="btn ghost" id="del" type="button" hidden>Supprimer ce jour</button>
+  </div>
+</main>
+
+<style>
+.banner{border:1.5px dashed var(--muted);border-radius:14px;padding:11px 14px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner b{font-family:var(--display)}
+.link{background:none;border:0;padding:0;color:var(--primary);font-weight:600;text-decoration:underline;font-size:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{--h:258;background:hsl(var(--h) var(--ts) var(--tl));border:0;border-radius:16px;padding:13px 14px;min-width:0}
+.tile:nth-child(2){--h:200}.tile:nth-child(3){--h:150}.tile:nth-child(4){--h:345}
+.tile .k{font-size:12.5px;color:var(--ink);font-weight:600}
+.tile .v{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.15;margin-top:3px;overflow-wrap:anywhere}
+.tile .v.txt{font-size:19px}
+.tile .s{font-size:12.5px;color:var(--ink);opacity:.75}
+.imp summary{list-style:none;display:grid;grid-template-columns:minmax(116px,42%) 1fr 46px;gap:10px;align-items:center;padding:9px 0;cursor:pointer}
+.imp summary::-webkit-details-marker{display:none}
+.imp .n{font-weight:600;font-size:14.5px;line-height:1.2}
+.imp .track{position:relative;height:16px}
+.imp .track::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--muted)}
+.imp .bar{position:absolute;top:0;bottom:0;min-width:2px}
+.imp .bar.pos{left:50%;background:var(--pos);border-radius:0 4px 4px 0}
+.imp .bar.neg{right:50%;background:var(--neg);border-radius:4px 0 0 4px}
+.imp .val{text-align:right;font-weight:600;font-size:14.5px}
+.imp + .imp{border-top:1px solid var(--line)}
+.lv{padding:2px 0 12px;display:grid;gap:5px}
+.lv .r{display:grid;grid-template-columns:minmax(116px,42%) 1fr 74px;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
+.lv .t{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.lv .t i{display:block;height:100%;background:var(--primary);border-radius:4px}
+.lv .r span:last-child{text-align:right;color:var(--ink)}
+.axis{display:grid;grid-template-columns:minmax(116px,42%) 1fr 46px;gap:10px;font-size:12px;color:var(--muted);margin-top:4px}
+.axis div{display:flex;justify-content:space-between}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:8px 0 2px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px}
+.chart{position:relative;margin-top:6px}
+.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12.5px;line-height:1.35;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translateX(-50%)}
+.types3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.types3 .tile{padding:11px 12px}
+.note{font-size:13.5px;color:var(--muted)}
+</style>
+<main id="v-analyse" class="view" hidden>
+  <div class="banner" id="demoBanner" hidden><span><b>Données d'exemple.</b> <span id="demoText"></span></span><button class="link" id="demoToggle" type="button" hidden></button></div>
+  <div class="tiles" id="tiles"></div>
+  <section class="card">
+    <h3 class="sec">🎯 Ce qui joue sur votre humeur</h3>
+    <p class="note" style="margin:6px 0 4px">Écart d'humeur moyen entre les jours à 2–3 étoiles et les jours à 0–1 étoile, pour chaque facteur (pour le cœur : jours avec ou sans). Touchez une ligne pour le détail.</p>
+    <div class="legend"><span><i style="width:12px;height:12px;border-radius:3px;background:var(--pos)"></i>Meilleure humeur</span><span><i style="width:12px;height:12px;border-radius:3px;background:var(--neg)"></i>Moins bonne humeur</span></div>
+    <div id="impacts"></div>
+    <div class="axis" id="impAxis"></div>
+    <p class="note" id="impNote" style="margin:12px 0 0"></p>
+  </section>
+  <section class="card">
+    <h3 class="sec">📈 Humeur au fil des jours</h3>
+    <div class="legend"><span><i style="width:8px;height:8px;border-radius:50%;background:var(--muted)"></i>Humeur du jour</span><span><i style="width:16px;height:2px;background:var(--primary)"></i>Moyenne sur 7 jours</span></div>
+    <div class="chart" id="trend"></div>
+  </section>
+  <section class="card">
+    <h3 class="sec">🗓️ Selon le type de journée</h3>
+    <div class="types3" id="byType"></div>
+  </section>
+  <section class="card">
+    <h3 class="sec">🔥 Jours d'affilée</h3>
+    <div class="types3" id="streaks"></div>
+    <p class="note" style="margin:10px 0 0">Seuls comptent les jours notés « 0 ». Un jour non noté, ou une ligne laissée vide, interrompt la série.</p>
+  </section>
+  <p class="note">Une corrélation n'est pas une preuve. Un facteur peut accompagner une bonne journée sans en être la cause. Comptez trois à quatre semaines de notes avant de vous y fier.</p>
+</main>
+
+<style>
+.yrnav{display:flex;align-items:center;justify-content:center;gap:18px}
+.yrnav h2{font-size:30px;font-weight:700;min-width:3.2em;text-align:center}
+.yrnav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);font-size:22px;line-height:1}
+.yrnav button:disabled{opacity:.35;cursor:default}
+.pix{display:grid;grid-template-columns:20px repeat(12,1fr);gap:3px;align-items:center}
+.pix .h{font-size:12px;color:var(--muted);text-align:center;font-weight:600;padding-bottom:2px}
+.pix .dl{font-size:11px;color:var(--muted);text-align:right;padding-right:3px}
+.pix button{height:17px;border-radius:5px;border:1px solid var(--line);background:none;padding:0}
+.pix button[data-m]{border-color:transparent}
+.pix button[data-m="1"],.sw1{background:var(--m1)}.pix button[data-m="2"],.sw2{background:var(--m2)}.pix button[data-m="3"],.sw3{background:var(--m3)}.pix button[data-m="4"],.sw4{background:var(--m4)}.pix button[data-m="5"],.sw5{background:var(--m5)}
+.legend .sw{width:14px;height:14px;border-radius:4px}
+</style>
+<main id="v-annee" class="view" hidden>
+  <div class="banner" id="yrDemo" hidden><span><b>Données d'exemple.</b> Elles disparaissent dès votre premier soir noté.</span></div>
+  <div class="yrnav"><button type="button" id="yrPrev" aria-label="Année précédente">‹</button><h2 id="yrTitle" class="num">&nbsp;</h2><button type="button" id="yrNext" aria-label="Année suivante">›</button></div>
+  <div class="types3" id="yrTiles"></div>
+  <section class="card">
+    <h3 class="sec">📈 Humeur moyenne par mois</h3>
+    <div class="chart" id="yrChart"></div>
+  </section>
+  <section class="card">
+    <h3 class="sec">🎨 L'année jour par jour</h3>
+    <p class="note" style="margin:6px 0 4px">Une case par jour, un mois par colonne. Touchez une case pour remplir ou corriger ce jour.</p>
+    <div class="legend" id="yrLegend"></div>
+    <div class="pix" id="yrPix" style="margin-top:8px"></div>
+  </section>
+</main>
+</div>
+
+<script>
+const FACTORS=[
+ {k:'sommeil',e:'😴',h:245,n:'Sommeil',l:['Très mauvaise nuit','Nuit moyenne','Bonne nuit','Excellente nuit']},
+ {k:'energie',e:'⚡',h:48,n:'Énergie',l:['Épuisé','Fatigué','En forme',"Plein d'énergie"]},
+ {k:'alcool',e:'🍷',h:340,n:'Alcool',l:['Aucun','Un verre','Quelques verres','Beaucoup']},
+ {k:'enfants',e:'🧒',h:28,n:'Stress des enfants',l:['Aucun','Léger','Marqué','Fort']},
+ {k:'travail',e:'😰',h:205,n:'Stress au travail',l:['Aucun','Léger','Marqué','Fort']},
+ {k:'alimentation',e:'🥗',h:135,n:'Alimentation',l:['Mauvaise','Moyenne','Bonne','Très bonne']},
+ {k:'meteo',e:'☀️',h:42,n:'Beau temps',l:['Mauvais temps','Gris','Éclaircies','Grand soleil']},
+ {k:'maladie',e:'🤒',h:5,n:'Maladie',l:['Aucune','Petite gêne','Malade','Très malade']},
+ {k:'sport',e:'🏃',h:165,n:'Activité physique',l:['Aucune','Un peu','Bonne séance','Intense']},
+ {k:'social',e:'🥳',h:290,n:'Vie sociale',l:['Personne vue','Un peu','Bon moment','Très entouré']},
+ {k:'reseaux',e:'📱',h:220,n:'Réseaux sociaux',l:['Pas du tout','Un peu','Pas mal','Beaucoup']},
+ {k:'sexe',e:'💞',h:330,n:'Sexe',bin:true,l:['Non','Oui']}
+];
+const TYPES=[['travail','Travail','💼'],['repos','Repos','🛋️'],['vacances','Vacances','🏖️']];
+const FACES=['🌙','😞','😕','😐','🙂','😄'];
+const MOODS=['','Très mauvaise journée','Mauvaise journée','Journée moyenne','Bonne journée','Excellente journée'];
+const LS='bilan-du-soir-v1';
+const $=id=>document.getElementById(id);
+const STAR='<svg aria-hidden="true"><use href="#star"/></svg>';
+const fr=(x,d=1)=>x.toFixed(d).replace('.',',');
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const toDate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const dayNum=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const longDate=s=>toDate(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const shortDate=s=>toDate(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+
+const blank=date=>({date,humeur:0,f:{},type:null,note:''});
+const S={entries:{},loaded:false,store:'pending',db:null,draft:blank(today()),dirty:false,demo:false,tab:'ce-soir',year:new Date().getFullYear(),confirmDel:false};
+
+/* ---------- Exemple (jamais enregistré) ---------- */
+function sample(){
+  let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  const pick=w=>{let x=r(),i=0;for(;i<w.length-1&&(x-=w[i])>0;i++);return i};
+  const out={},end=dayNum(today())-1;
+  for(let i=41;i>=0;i--){
+    const d=new Date((end-i)*864e5),date=d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
+    const wd=d.getUTCDay(),vac=i>=14&&i<=20,type=vac?'vacances':(wd===0||wd===6?'repos':'travail');
+    const f={sommeil:pick([.12,.3,.4,.18]),alcool:pick(type==='travail'?[.6,.25,.1,.05]:[.3,.3,.25,.15]),enfants:pick([.3,.35,.25,.1]),
+      travail:type==='travail'?pick([.15,.35,.3,.2]):0,alimentation:pick([.1,.3,.4,.2]),meteo:pick([.25,.3,.25,.2]),maladie:pick([.82,.1,.06,.02]),sport:pick([.45,.3,.2,.05]),social:pick([.25,.35,.3,.1]),reseaux:pick([.15,.35,.3,.2])};f.energie=Math.max(0,Math.min(3,f.sommeil+pick([.25,.5,.25])-1));if(r()<.28)f.sexe=1;
+    const m=4.2+.55*(f.sommeil-1.5)-.3*f.alcool-.3*f.enfants-.28*f.travail+.2*(f.meteo-1.5)-.6*f.maladie+.25*f.sport+.25*(f.energie-1.5)+.3*(f.social-1.2)-.2*(f.reseaux-1.5)+(f.sexe?.5:0)+.15*(f.alimentation-1.5)+(vac?.9:0)+(r()-.5)*1.2;
+    out[date]={date,humeur:Math.max(1,Math.min(5,Math.round(m))),f,type,note:''};
+  }
+  return out;
+}
+let SAMPLE=null;
+
+/* ---------- Stockage ---------- */
+function readLocal(){try{return JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){return{}}}
+function writeLocal(){try{localStorage.setItem(LS,JSON.stringify(S.entries));return true}catch(e){return false}}
+let storeReady;
+function initStore(){
+  storeReady=(async()=>{
+    let db=null;
+    try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
+    if(!db){S.store='local';S.entries=readLocal();S.loaded=true;setStatus('Enregistré sur cet appareil');afterData();return}
+    S.db=db;S.store='db';setStatus('Chargement…');
+    const timer=setTimeout(()=>{if(!S.loaded)setStatus('Données pas encore joignables')},10000);
+    db.collection('days').onSnapshot(snap=>{
+      const m={};snap.docs.forEach(d=>{const x=d.data();if(x&&x.humeur)m[d.id]={...x,date:d.id}});
+      S.entries=m;
+      if(!snap.metadata||!snap.metadata.fromCache){clearTimeout(timer);S.loaded=true;setStatus('Synchronisé')}
+      else if(snap.docs.length){S.loaded=true}
+      afterData();
+    },err=>{clearTimeout(timer);S.loaded=true;setStatus('Données indisponibles');afterData()});
+  })();
+}
+function setStatus(t){$('status').textContent=t}
+function afterData(){
+  const e=S.entries[S.draft.date];
+  if(e&&!S.dirty)S.draft=clone(e);
+  renderAll();
+}
+const clone=e=>({date:e.date,humeur:e.humeur||0,f:{...(e.f||{})},type:e.type||null,note:e.note||''});
+
+/* ---------- Formulaire ---------- */
+function buildForm(){
+  const m=$('mood');
+  for(let i=1;i<=5;i++){const b=el('button');b.type='button';b.dataset.mood=i;b.setAttribute('aria-label',i+' sur 5 : '+MOODS[i]);b.innerHTML=STAR;m.append(b)}
+  const box=$('factors');
+  FACTORS.forEach(f=>{
+    const q=el('div','q');q.dataset.k=f.k;
+    const ic=el('span','ico',f.e);ic.style.setProperty('--h',f.h);ic.setAttribute('aria-hidden','true');q.append(ic,el('span','name',f.n));
+    const sc=el('div','scale');sc.setAttribute('role','group');sc.setAttribute('aria-label',f.n);
+    if(f.bin){const b=el('button','heart');b.type='button';b.dataset.v=1;b.setAttribute('aria-label',f.n);b.innerHTML='<svg aria-hidden="true"><use href="#heart"/></svg>';sc.append(b)}
+    else for(let v=0;v<=3;v++){const b=el('button',v?'':'zero');b.type='button';b.dataset.v=v;b.setAttribute('aria-label',f.n+' : '+f.l[v]);if(v)b.innerHTML=STAR;else b.textContent='0';sc.append(b)}
+    q.append(sc,el('span','lvl'));box.append(q);
+  });
+  TYPES.forEach(([k,n,e])=>{const b=el('button','',e+' '+n);b.type='button';b.dataset.type=k;$('types').append(b)});
+  $('f-date').max=today();
+  $('mood').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.draft.humeur=+b.dataset.mood;touch()});
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.closest('.q').dataset.k,v=+b.dataset.v;
+    if(S.draft.f[k]===v)delete S.draft.f[k];else S.draft.f[k]=v;touch()});
+  $('types').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.draft.type=S.draft.type===b.dataset.type?null:b.dataset.type;touch()});
+  $('f-note').addEventListener('input',e=>{S.draft.note=e.target.value;S.dirty=true;$('msg').textContent=''});
+  $('f-date').addEventListener('change',e=>{const d=e.target.value;if(!d||d>today()){e.target.value=S.draft.date;return}openDay(d)});
+  $('save').addEventListener('click',save);
+  $('del').addEventListener('click',removeDay);
+}
+function touch(){S.dirty=true;S.confirmDel=false;$('msg').textContent='';renderForm()}
+function openDay(d){S.draft=S.entries[d]?clone(S.entries[d]):blank(d);S.dirty=false;S.confirmDel=false;$('msg').textContent='';renderForm()}
+function renderForm(){
+  const d=S.draft;
+  $('heroDay').textContent=longDate(d.date)+(d.date===today()?'':' · jour passé');
+  $('mood').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mood<=d.humeur));
+  $('moodFace').textContent=FACES[d.humeur];
+  const ml=$('moodLabel');ml.textContent='';
+  if(d.humeur)ml.textContent=MOODS[d.humeur];else ml.append(el('span','muted','Touchez une étoile'));
+  FACTORS.forEach(f=>{
+    const q=$('factors').querySelector('[data-k="'+f.k+'"]'),v=d.f[f.k];
+    q.querySelectorAll('button').forEach(b=>{const bv=+b.dataset.v;b.setAttribute('aria-pressed',v!=null&&(bv===0?v===0:bv<=v))});
+    q.querySelector('.lvl').textContent=v==null||f.bin?'':f.l[v];
+  });
+  $('types').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===d.type));
+  if($('f-date').value!==d.date)$('f-date').value=d.date;
+  const n=$('f-note');if(n.value!==d.note&&document.activeElement!==n)n.value=d.note;
+  const exists=!!S.entries[d.date];
+  $('save').textContent=exists?'Mettre à jour ce jour':'Enregistrer ma journée';
+  renderMissed();
+  $('del').hidden=!exists;$('del').textContent=S.confirmDel?'Confirmer la suppression':'Supprimer ce jour';
+}
+const isoFromNum=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
+function renderMissed(){
+  const box=$('missed'),card=$('missedCard'),keys=Object.keys(S.entries).sort();box.textContent='';
+  const t=dayNum(today()),items=[];
+  if(S.loaded&&keys.length)for(let n=Math.max(dayNum(keys[0]),t-14);n<t;n++){const d=isoFromNum(n);if(!S.entries[d])items.push([d,toDate(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})])}
+  if(S.draft.date!==today())items.push([today(),"Aujourd'hui"]);
+  card.hidden=!items.length;
+  items.forEach(([d,label])=>{const b=el('button','',label);b.type='button';b.setAttribute('aria-pressed',d===S.draft.date);
+    b.addEventListener('click',()=>{openDay(d);window.scrollTo({top:0,behavior:'smooth'})});box.append(b)});
+}
+let saving=false;
+async function save(){
+  const d=S.draft,msg=$('msg');
+  if(saving)return;
+  if(!d.humeur){msg.textContent="Notez d'abord votre journée sur 5 étoiles.";$('mood').scrollIntoView({block:'center',behavior:'smooth'});return}
+  saving=true;msg.textContent='Enregistrement…';
+  const entry={date:d.date,humeur:d.humeur,f:{...d.f},type:d.type,note:d.note.trim(),ts:Date.now()};
+  try{
+    await storeReady;
+    if(S.store==='db')await S.db.doc('days/'+d.date).set(entry);
+    S.entries={...S.entries,[d.date]:entry};
+    if(S.store==='local'&&!writeLocal())throw new Error('local');
+    S.dirty=false;S.demo=false;renderAll();
+    msg.textContent='';msg.append('Journée enregistrée. ');const a=el('a','', "Voir l'analyse");a.href='#analyse';msg.append(a);
+  }catch(e){msg.textContent="L'enregistrement a échoué. Vérifiez votre connexion puis réessayez."}
+  saving=false;
+}
+async function removeDay(){
+  if(!S.confirmDel){S.confirmDel=true;renderForm();return}
+  const date=S.draft.date;
+  try{
+    await storeReady;
+    if(S.store==='db')await S.db.doc('days/'+date).delete();
+    const m={...S.entries};delete m[date];S.entries=m;
+    if(S.store==='local')writeLocal();
+    S.draft=blank(date);S.dirty=false;S.confirmDel=false;renderAll();$('msg').textContent='Jour supprimé.';
+  }catch(e){$('msg').textContent='La suppression a échoué. Réessayez.'}
+}
+
+/* ---------- Analyse ---------- */
+function impactOf(list,f){
+  const k=f.k,lo=[],hi=[],by=[[],[],[],[]];
+  list.forEach(e=>{let v=e.f&&e.f[k];if(f.bin)v=v?1:0;if(v==null)return;by[v]&&by[v].push(e.humeur);(v>=(f.bin?1:2)?hi:lo).push(e.humeur)});
+  return{lo,hi,by,ok:lo.length>=3&&hi.length>=3,diff:lo.length&&hi.length?mean(hi)-mean(lo):0};
+}
+function renderAnalyse(){
+  const real=Object.values(S.entries),nReal=real.length;
+  const useDemo=S.demo||(S.loaded&&nReal===0);
+  if(useDemo&&!SAMPLE)SAMPLE=sample();
+  const list=(useDemo?Object.values(SAMPLE):real).sort((a,b)=>a.date<b.date?-1:1),n=list.length;
+  $('demoBanner').hidden=!useDemo;
+  $('demoText').textContent=nReal?'Vos '+nReal+' jour'+(nReal>1?'s':'')+' restent enregistrés.':'Elles disparaissent dès votre premier soir noté.';
+  const tg=$('demoToggle');tg.hidden=!nReal;tg.textContent='Revenir à mes données';
+  const imps=FACTORS.map(f=>({f,...impactOf(list,f)}));
+  const ok=imps.filter(x=>x.ok).sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff));
+  const best=ok.filter(x=>x.diff>0).sort((a,b)=>b.diff-a.diff)[0],worst=ok.filter(x=>x.diff<0).sort((a,b)=>a.diff-b.diff)[0];
+  /* tuiles */
+  const tiles=$('tiles');tiles.textContent='';
+  const tile=(k,v,s,txt)=>{const t=el('div','tile');t.append(el('div','k',k),el('div','v num'+(txt?' txt':''),v),el('div','s',s));tiles.append(t)};
+  tile('😊 Humeur moyenne',n?fr(mean(list.map(e=>e.humeur))):'–','sur 5 étoiles');
+  tile('📅 Jours notés',String(n),n?'depuis le '+shortDate(list[0].date):'aucun pour le moment');
+  tile('💪 Ce qui aide le plus',best?best.f.e+' '+best.f.n:'–',best?'+'+fr(best.diff)+' étoile quand il est élevé':'pas encore assez de jours',true);
+  tile('🧱 Ce qui pèse le plus',worst?worst.f.e+' '+worst.f.n:'–',worst?'−'+fr(-worst.diff)+' étoile quand il est élevé':'pas encore assez de jours',true);
+  /* barres divergentes */
+  const box=$('impacts');box.textContent='';
+  const D=Math.max(1,Math.ceil(Math.max(0,...ok.map(x=>Math.abs(x.diff)))*2)/2);
+  ok.concat(imps.filter(x=>!x.ok)).forEach(x=>{
+    const det=el('details','imp'),sm=el('summary');
+    sm.append(el('span','n',x.f.e+' '+x.f.n));
+    const tr=el('span','track');
+    if(x.ok){const b=el('span','bar '+(x.diff>=0?'pos':'neg'));b.style.width=(Math.abs(x.diff)/D*50)+'%';tr.append(b)}
+    sm.append(tr,el('span','val num',x.ok?(x.diff>=0?'+':'−')+fr(Math.abs(x.diff)):'…'));
+    sm.title=x.ok?x.f.n+' : '+x.hi.length+(x.f.bin?' jours avec, ':' jours à 2–3 étoiles, ')+x.lo.length+(x.f.bin?' jours sans':' jours à 0–1 étoile'):'Pas encore assez de jours';
+    det.append(sm);
+    const lv=el('div','lv');
+    x.f.l.forEach((lab,i)=>{const a=x.by[i],r=el('div','r');r.append(el('span','',x.f.bin?lab:i+' · '+lab));const t=el('span','t');if(a.length){const b=el('i');b.style.width=(mean(a)/5*100)+'%';t.append(b)}
+      r.append(t,el('span','num',a.length?fr(mean(a))+' ('+a.length+' j)':'aucun jour'));lv.append(r)});
+    det.append(lv);box.append(det);
+  });
+  const ax=$('impAxis');ax.textContent='';const mid=el('div');mid.append(el('span','num','−'+fr(D,D%1?1:0)),el('span','','0'),el('span','num','+'+fr(D,D%1?1:0)));ax.append(el('span'),mid,el('span','',' '));
+  $('impNote').textContent=!n?'':ok.length<imps.length?'Les lignes marquées « … » demandent au moins 3 jours hauts et 3 jours bas pour être comparées.':n<21?'Tendances encore fragiles avec '+n+' jours notés.':'';
+  renderTrend(list);renderStreaks(list);
+  /* type de journée */
+  const bt=$('byType');bt.textContent='';
+  TYPES.forEach(([k,name,em])=>{const a=list.filter(e=>e.type===k).map(e=>e.humeur),t=el('div','tile');
+    t.append(el('div','k',em+' '+name),el('div','v num',a.length?fr(mean(a)):'–'),el('div','s',a.length+' jour'+(a.length>1?'s':'')));bt.append(t)});
+}
+function renderTrend(all){
+  const box=$('trend');box.textContent='';
+  const list=all.slice(-60);
+  if(list.length<2){box.append(el('p','note','La courbe apparaît à partir de deux jours notés.'));return}
+  const W=640,H=250,L=30,R=12,T=12,B=28,d0=dayNum(list[0].date),d1=dayNum(list[list.length-1].date),span=Math.max(1,d1-d0);
+  const X=d=>L+(d-d0)/span*(W-L-R),Y=v=>T+(5-v)/4*(H-T-B);
+  const pts=list.map(e=>{const d=dayNum(e.date),w=list.filter(o=>{const x=dayNum(o.date);return x<=d&&x>d-7}).map(o=>o.humeur);return{e,x:X(d),y:Y(e.humeur),avg:mean(w),ay:Y(mean(w))}});
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Humeur quotidienne et moyenne sur 7 jours">';
+  for(let v=1;v<=5;v++)s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(L-10)+'" y="'+(Y(v)+5)+'" text-anchor="end" font-size="14" fill="var(--muted)">'+v+'</text>';
+  s+='<text x="'+L+'" y="'+(H-6)+'" font-size="14" fill="var(--muted)">'+shortDate(list[0].date)+'</text><text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end" font-size="14" fill="var(--muted)">'+shortDate(list[list.length-1].date)+'</text>';
+  s+='<line id="cross" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/>';
+  pts.forEach(p=>s+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="4" fill="var(--muted)" opacity=".55"/>');
+  s+='<polyline fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="'+pts.map(p=>p.x.toFixed(1)+','+p.ay.toFixed(1)).join(' ')+'"/>';
+  const last=pts[pts.length-1];s+='<circle cx="'+last.x.toFixed(1)+'" cy="'+last.ay.toFixed(1)+'" r="5" fill="var(--primary)" stroke="var(--surface)" stroke-width="2"/></svg>';
+  box.innerHTML=s;
+  const tip=el('div','tip');tip.hidden=true;box.append(tip);
+  const svg=box.querySelector('svg'),cross=svg.querySelector('#cross');
+  const move=ev=>{const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;let p=pts[0];pts.forEach(q=>{if(Math.abs(q.x-x)<Math.abs(p.x-x))p=q});
+    cross.setAttribute('x1',p.x);cross.setAttribute('x2',p.x);cross.setAttribute('visibility','visible');
+    tip.hidden=false;tip.textContent=shortDate(p.e.date)+' · '+p.e.humeur+'/5 · moy. '+fr(p.avg);
+    tip.style.left=Math.min(Math.max(p.x/W*100,18),82)+'%'};
+  svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);
+  svg.addEventListener('pointerleave',()=>{tip.hidden=true;cross.setAttribute('visibility','hidden')});
+}
+
+const STREAKS=[['alcool','💧 Sans alcool'],['reseaux','📵 Sans réseaux sociaux'],['maladie','🌿 Sans maladie']];
+function streakOf(list,k){
+  let run=0,best=0,prev=null;
+  list.forEach(e=>{const d=dayNum(e.date),v=e.f&&e.f[k];run=v===0?(prev!==null&&d===prev+1?run+1:1):0;if(run>best)best=run;prev=d});
+  return{run,best};
+}
+function renderStreaks(list){
+  const box=$('streaks');box.textContent='';
+  STREAKS.forEach(([k,name])=>{const x=streakOf(list,k),t=el('div','tile');
+    t.append(el('div','k',name),el('div','v num',String(x.run)),el('div','s','jour'+(x.run>1?'s':'')+' en cours'),el('div','s','record : '+x.best+' j'));box.append(t)});
+}
+
+/* ---------- Année ---------- */
+const MONTHS=['J','F','M','A','M','J','J','A','S','O','N','D'];
+const MNAMES=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function renderYear(){
+  const nReal=Object.keys(S.entries).length,useDemo=S.loaded&&nReal===0;
+  if(useDemo&&!SAMPLE)SAMPLE=sample();
+  const src=useDemo?SAMPLE:S.entries,y=S.year,nowY=new Date().getFullYear(),tdy=today();
+  $('yrDemo').hidden=!useDemo;$('yrTitle').textContent=y;
+  $('yrNext').disabled=y>=nowY;$('yrPrev').disabled=!Object.keys(src).some(d=>+d.slice(0,4)<y);
+  const list=Object.values(src).filter(e=>+e.date.slice(0,4)===y);
+  const byM=Array.from({length:12},()=>[]);list.forEach(e=>byM[+e.date.slice(5,7)-1].push(e.humeur));
+  const avg=byM.map(a=>a.length?mean(a):null);
+  let best=-1;avg.forEach((v,i)=>{if(v!=null&&(best<0||v>avg[best]))best=i});
+  const tl=$('yrTiles');tl.textContent='';
+  [['😊 Humeur moyenne',list.length?fr(mean(list.map(e=>e.humeur))):'–','sur 5 étoiles'],['📅 Jours notés',String(list.length),'en '+y],['🏆 Meilleur mois',best<0?'–':fr(avg[best]),best<0?'pas encore de notes':MNAMES[best]]]
+    .forEach(([k,v,sub])=>{const t=el('div','tile');t.append(el('div','k',k),el('div','v num',v),el('div','s',sub));tl.append(t)});
+  /* courbe mensuelle */
+  const box=$('yrChart');box.textContent='';
+  if(!list.length)box.append(el('p','note','Aucun jour noté en '+y+'.'));
+  else{
+    const W=640,H=250,L=30,R=10,T=30,B=30,X=i=>L+(i+.5)*(W-L-R)/12,Y=v=>T+(5-v)/4*(H-T-B);
+    let g='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Humeur moyenne de chaque mois de '+y+'">';
+    for(let v=1;v<=5;v++)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(L-10)+'" y="'+(Y(v)+5)+'" text-anchor="end" font-size="14" fill="var(--muted)">'+v+'</text>';
+    MONTHS.forEach((m,i)=>g+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="14" fill="var(--muted)">'+m+'</text>');
+    let path='',pen=false;avg.forEach((v,i)=>{if(v==null){pen=false;return}path+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true});
+    g+='<path d="'+path+'" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    avg.forEach((v,i)=>{if(v==null)return;g+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="6" fill="var(--primary)" stroke="var(--surface)" stroke-width="2"><title>'+MNAMES[i]+' : '+fr(v)+' sur 5 ('+byM[i].length+' jours)</title></circle><text x="'+X(i).toFixed(1)+'" y="'+(Y(v)-12).toFixed(1)+'" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">'+fr(v)+'</text>'});
+    box.innerHTML=g+'</svg>';
+  }
+  /* légende + cases */
+  const lg=$('yrLegend');lg.textContent='';
+  for(let m=1;m<=5;m++){const sp=el('span'),sw=el('i','sw sw'+m);sp.append(sw,m+' '+FACES[m]);lg.append(sp)}
+  const px=$('yrPix');px.textContent='';px.append(el('span'));
+  MONTHS.forEach(m=>px.append(el('span','h',m)));
+  for(let d=1;d<=31;d++){
+    px.append(el('span','dl',d===1||d%5===0?String(d):''));
+    for(let m=0;m<12;m++){
+      const date=y+'-'+pad(m+1)+'-'+pad(d);
+      if(d>new Date(y,m+1,0).getDate()||date>tdy){px.append(el('span'));continue}
+      const e=src[date],b=el('button');b.type='button';
+      if(e)b.dataset.m=e.humeur;
+      b.setAttribute('aria-label',d+' '+MNAMES[m]+' : '+(e?e.humeur+' sur 5':'non noté'));b.title=d+' '+MNAMES[m]+(e?' · '+e.humeur+'/5':' · non noté');
+      b.addEventListener('click',()=>{openDay(date);location.hash='ce-soir';window.scrollTo(0,0)});
+      px.append(b);
+    }
+  }
+}
+
+/* ---------- Navigation ---------- */
+function route(){
+  let h=location.hash.slice(1);if(h==='journal')h='annee';S.tab=['ce-soir','analyse','annee'].includes(h)?h:'ce-soir';
+  ['ce-soir','analyse','annee'].forEach(t=>{$('v-'+t).hidden=t!==S.tab});
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.tab===S.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+}
+function renderAll(){renderForm();renderAnalyse();renderYear()}
+function start(saved){
+  buildForm();
+  if(saved&&saved.draft&&saved.draft.date){S.draft=clone(saved.draft);S.dirty=!!saved.dirty}
+  $('demoToggle').addEventListener('click',()=>{S.demo=false;renderAnalyse()});
+  $('yrPrev').addEventListener('click',()=>{S.year--;renderYear()});$('yrNext').addEventListener('click',()=>{S.year++;renderYear()});
+  addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+  route();renderAll();initStore();
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({draft:S.draft,dirty:S.dirty}));
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+</script>
+</body>
+</html>
