@@ -4,30 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daily Mood</title>
-<meta name="claude:search" content="Journal d'humeur quotidien en français. Chaque soir, on note sa journée sur 5 étoiles puis des facteurs sur 0 à 3 étoiles (sommeil, énergie, alcool, stress, météo, maladie, alimentation, activité, vie sociale, réseaux sociaux) et un cœur pour le sexe et le type de journée. Interface claire et soignée, titres en serif, icônes au trait. Un onglet d'analyse montre les facteurs qui font monter ou baisser l'humeur ; un onglet Année montre la moyenne par mois et une case colorée par jour. Séries de jours sans alcool, sans réseaux sociaux ou sans maladie, et rattrapage des jours oubliés. Suivi d'humeur, mood tracker, corrélations.">
+<meta name="claude:search" content="Journal d'humeur quotidien en français. Chaque soir, on note sa journée sur 5 étoiles puis des facteurs sur 0 à 3 étoiles (sommeil, énergie, alcool, stress, météo, maladie, alimentation, activité, vie sociale, réseaux sociaux) et un cœur pour le sexe et le type de journée. Interface claire et sobre, façon tableau de bord, icônes au trait. Un onglet d'analyse montre les facteurs qui font monter ou baisser l'humeur ; un onglet Année montre la moyenne par mois et une case colorée par jour. Séries de jours sans alcool, sans réseaux sociaux ou sans maladie, et rattrapage des jours oubliés. Suivi d'humeur, mood tracker, corrélations.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#5b3fd6">
+<meta name="theme-color" content="#f5f7fa">
 <meta name="apple-mobile-web-app-title" content="Daily Mood">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Plan : un carnet soigné aux couleurs du soleil. Fond ivoire, titres en serif fin, encre aubergine ; le dégradé doré-corail-violet du logo reste rare (filet en tête, rosace du bandeau). Icônes au trait à la place des émoticônes. */
-:root{--bg:#fbf6f0;--surface:#ffffff;--ink:#2a1c33;--muted:#75667c;--line:#eadfd8;--star:#e39a0b;--primary:#6a35c4;--on-primary:#ffffff;--ts:70%;--tl:94%;--ic:38%;--grad:linear-gradient(120deg,#ffb52e,#ff6658 42%,#c13fc4 78%,#7a45e0);--wash:linear-gradient(140deg,#fff1d6,#ffe1dc 50%,#efe0ff);--m1:#d8463d;--m2:#eda29c;--m3:#cfcbdc;--m4:#93bdf0;--m5:#257de0;--pos:#257de0;--neg:#d8463d;
---display:"Instrument Serif",Georgia,"Times New Roman",serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#17111c;--surface:#221a2a;--ink:#f6eef4;--muted:#b3a4b8;--line:#3a2d42;--star:#f4b63c;--primary:#c6a3ff;--on-primary:#17111c;--ts:35%;--tl:22%;--ic:78%;--wash:linear-gradient(140deg,#3b2a1d,#40212f 50%,#2d2249);--m1:#e8605a;--m2:#8f4744;--m3:#4a4466;--m4:#2f5d96;--m5:#338ced;--pos:#338ced;--neg:#e8605a}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#17111c;--surface:#221a2a;--ink:#f6eef4;--muted:#b3a4b8;--line:#3a2d42;--star:#f4b63c;--primary:#c6a3ff;--on-primary:#17111c;--ts:35%;--tl:22%;--ic:78%;--wash:linear-gradient(140deg,#3b2a1d,#40212f 50%,#2d2249);--m1:#e8605a;--m2:#8f4744;--m3:#4a4466;--m4:#2f5d96;--m5:#338ced;--pos:#338ced;--neg:#e8605a}
+/* Plan : un tableau de bord clair et précis, thème clair uniquement. Fond gris très pâle, encre marine, un seul bleu ; chiffres en chasse fixe. Le dégradé du logo reste rare (filet en tête, rosace du bandeau). */
+:root{color-scheme:light;--bg:#f5f7fa;--surface:#ffffff;--ink:#15202e;--muted:#5b6675;--line:#e1e6ec;--star:#e39a0b;--primary:#2456c8;--on-primary:#ffffff;--ts:60%;--tl:95%;--ic:36%;--grad:linear-gradient(120deg,#ffb52e,#ff6658 42%,#c13fc4 78%,#7a45e0);--wash:linear-gradient(140deg,#ffffff,#f3f6fc);--m1:#d8463d;--m2:#eda29c;--m3:#cfcbdc;--m4:#93bdf0;--m5:#257de0;--pos:#257de0;--neg:#d8463d;
+--display:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-text-size-adjust:100%}
-h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0;line-height:1.08}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.015em;text-wrap:balance;margin:0;line-height:1.08}
 body::before{content:"";display:block;height:4px;background:var(--grad)}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px 48px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px 18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
 .muted{color:var(--muted)}
 .small{font-size:13.5px}
 [hidden]{display:none!important}
@@ -43,8 +41,8 @@ button{cursor:pointer}
 <style>
 .top{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px}
 .brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.brand h1{font-size:28px;display:flex;align-items:center;gap:8px}
-.brand .logo{width:30px;height:30px}
+.brand h1{font-size:21px;display:flex;align-items:center;gap:8px}
+.brand .logo{width:26px;height:26px}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
 .tabs a{text-align:center;text-decoration:none;color:var(--muted);font-weight:600;font-size:14.5px;padding:8px 4px;border-radius:999px}
 .tabs a[aria-current="page"]{background:var(--ink);color:var(--bg)}
@@ -63,10 +61,10 @@ button{cursor:pointer}
 <style>
 .view{display:flex;flex-direction:column;gap:14px}
 .hero{position:relative;overflow:hidden;padding:24px 18px 20px;background:var(--wash)}
-.hero .rose{position:absolute;right:-70px;top:-74px;width:230px;height:230px;pointer-events:none}
+.hero .rose{position:absolute;right:-56px;top:-60px;width:180px;height:180px;pointer-events:none}
 .hero>*:not(.rose){position:relative}
 .hero .day{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
-.hero h2{font-size:clamp(34px,9.6vw,44px);letter-spacing:-.01em;margin-top:8px;padding-right:96px}
+.hero h2{font-size:clamp(27px,7.6vw,34px);letter-spacing:-.02em;margin-top:8px;padding-right:96px}
 .mood{display:flex;gap:2px;margin:18px -6px 4px}
 .mood button{flex:1;max-width:72px;aspect-ratio:1;background:none;border:0;padding:7px;border-radius:14px}
 .mood svg{width:100%;height:100%;fill:none;stroke:var(--muted);stroke-width:1.2;transition:transform .15s}
@@ -75,7 +73,7 @@ button{cursor:pointer}
 .moodlabel{min-height:1.45em;font-weight:600}
 .daterow{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--muted)}
 .daterow input{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:14px}
-.ico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:hsl(var(--h) var(--ts) var(--tl));color:hsl(var(--h) 62% var(--ic))}
+.ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:hsl(var(--h) var(--ts) var(--tl));color:hsl(var(--h) 62% var(--ic))}
 .ico svg{width:21px;height:21px}
 .mi{width:18px;height:18px;vertical-align:-3px;margin-right:7px;color:hsl(var(--h,270) 62% var(--ic))}
 .q{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 10px;padding:13px 0;border-top:1px solid var(--line)}
@@ -95,10 +93,10 @@ button{cursor:pointer}
 .chips button{border:1.5px solid var(--line);background:none;border-radius:999px;padding:9px 16px;font-weight:600}
 .chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .chips button[aria-pressed="true"] .mi{color:inherit}
-h3.sec{font-size:24px}
+h3.sec{font-size:18px}
 textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical}
 .actions{display:flex;flex-direction:column;gap:10px}
-.btn{border:0;border-radius:999px;padding:16px 18px;font-weight:700;font-size:16px;letter-spacing:.01em;background:var(--ink);color:var(--bg)}
+.btn{border:0;border-radius:12px;padding:16px 18px;font-weight:700;font-size:16px;letter-spacing:.01em;background:var(--ink);color:var(--bg)}
 .btn.ghost{background:none;box-shadow:none;color:var(--neg);border:1.5px solid var(--line);font-size:15px;padding:11px}
 .msg{min-height:1.45em;text-align:center;font-weight:600}
 .msg a{color:var(--primary)}
@@ -127,7 +125,7 @@ textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:
     <div class="chips" id="types" role="group" aria-label="Type de journée"></div>
   </section>
   <section class="card">
-    <label class="sec" for="f-note" style="font:400 24px/1.1 var(--display)">Un mot sur la journée</label>
+    <label class="sec" for="f-note" style="font:600 18px/1.1 var(--display);letter-spacing:-.015em">Un mot sur la journée</label>
     <textarea id="f-note" placeholder="Facultatif" maxlength="500"></textarea>
   </section>
   <div class="actions">
@@ -142,10 +140,10 @@ textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:
 .banner b{font-weight:700}
 .link{background:none;border:0;padding:0;color:var(--primary);font-weight:600;text-decoration:underline;font-size:14px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
 .tile .k{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.07em}
-.tile .v{font-family:var(--display);font-size:34px;line-height:1.1;margin-top:5px;overflow-wrap:anywhere}
-.tile .v.txt{font-size:25px}
+.tile .v{font-family:var(--mono);font-weight:500;font-size:27px;letter-spacing:-.02em;line-height:1.1;margin-top:5px;overflow-wrap:anywhere}
+.tile .v.txt{font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:-.01em}
 .tile .s{font-size:12.5px;color:var(--muted)}
 .imp summary{list-style:none;display:grid;grid-template-columns:minmax(116px,42%) 1fr 46px;gap:10px;align-items:center;padding:9px 0;cursor:pointer}
 .imp summary::-webkit-details-marker{display:none}
@@ -155,7 +153,7 @@ textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:
 .imp .bar{position:absolute;top:0;bottom:0;min-width:2px}
 .imp .bar.pos{left:50%;background:var(--pos);border-radius:0 4px 4px 0}
 .imp .bar.neg{right:50%;background:var(--neg);border-radius:4px 0 0 4px}
-.imp .val{text-align:right;font-weight:600;font-size:14.5px}
+.imp .val{text-align:right;font-family:var(--mono);font-weight:500;font-size:14px}
 .imp + .imp{border-top:1px solid var(--line)}
 .lv{padding:2px 0 12px;display:grid;gap:5px}
 .lv .r{display:grid;grid-template-columns:minmax(116px,42%) 1fr 74px;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
@@ -203,7 +201,7 @@ textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:
 
 <style>
 .yrnav{display:flex;align-items:center;justify-content:center;gap:18px}
-.yrnav h2{font-size:40px;min-width:3em;text-align:center}
+.yrnav h2{font-family:var(--mono);font-weight:500;font-size:30px;min-width:3em;text-align:center}
 .yrnav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);font-size:22px;line-height:1}
 .yrnav button:disabled{opacity:.35;cursor:default}
 .pix{display:grid;grid-template-columns:20px repeat(12,1fr);gap:3px;align-items:center}
