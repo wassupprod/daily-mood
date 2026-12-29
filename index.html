@@ -4,29 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daily Mood</title>
-<meta name="claude:search" content="Journal d'humeur quotidien en français. Chaque soir, on note sa journée sur 5 étoiles puis des facteurs sur 0 à 3 étoiles (sommeil, énergie, alcool, stress, météo, maladie, alimentation, activité, vie sociale, réseaux sociaux) et un cœur pour le sexe et le type de journée. Interface colorée avec émoticônes. Un onglet d'analyse montre les facteurs qui font monter ou baisser l'humeur ; un onglet Année montre la moyenne par mois et une case colorée par jour. Séries de jours sans alcool, sans réseaux sociaux ou sans maladie, et rattrapage des jours oubliés. Suivi d'humeur, mood tracker, corrélations.">
+<meta name="claude:search" content="Journal d'humeur quotidien en français. Chaque soir, on note sa journée sur 5 étoiles puis des facteurs sur 0 à 3 étoiles (sommeil, énergie, alcool, stress, météo, maladie, alimentation, activité, vie sociale, réseaux sociaux) et un cœur pour le sexe et le type de journée. Interface claire et soignée, titres en serif, icônes au trait. Un onglet d'analyse montre les facteurs qui font monter ou baisser l'humeur ; un onglet Année montre la moyenne par mois et une case colorée par jour. Séries de jours sans alcool, sans réseaux sociaux ou sans maladie, et rattrapage des jours oubliés. Suivi d'humeur, mood tracker, corrélations.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#5b3fd6">
 <meta name="apple-mobile-web-app-title" content="Daily Mood">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Plan : la tombée du jour en couleurs. Colonne unique de téléphone, dégradé violet-rose pour les temps forts, une teinte pastel et une émoticône par facteur. */
-:root{--bg:#f4f0ff;--surface:#ffffff;--ink:#1f1740;--muted:#655d88;--line:#e2dbf5;--star:#e39a0b;--primary:#6b3fd4;--on-primary:#ffffff;--ts:90%;--tl:93%;--grad:linear-gradient(135deg,#5b3fd6,#b13fc4 55%,#f0568a);--m1:#d8463d;--m2:#eda29c;--m3:#cfcbdc;--m4:#93bdf0;--m5:#257de0;--pos:#257de0;--neg:#d8463d;
---display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#130f26;--surface:#1e1838;--ink:#f0ecff;--muted:#aaa2cf;--line:#342c58;--star:#f4b63c;--primary:#a98bff;--on-primary:#130f26;--ts:42%;--tl:25%;--m1:#e8605a;--m2:#8f4744;--m3:#4a4466;--m4:#2f5d96;--m5:#338ced;--pos:#338ced;--neg:#e8605a}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#130f26;--surface:#1e1838;--ink:#f0ecff;--muted:#aaa2cf;--line:#342c58;--star:#f4b63c;--primary:#a98bff;--on-primary:#130f26;--ts:42%;--tl:25%;--m1:#e8605a;--m2:#8f4744;--m3:#4a4466;--m4:#2f5d96;--m5:#338ced;--pos:#338ced;--neg:#e8605a}
+/* Plan : un carnet soigné aux couleurs du soleil. Fond ivoire, titres en serif fin, encre aubergine ; le dégradé doré-corail-violet du logo reste rare (filet en tête, rosace du bandeau). Icônes au trait à la place des émoticônes. */
+:root{--bg:#fbf6f0;--surface:#ffffff;--ink:#2a1c33;--muted:#75667c;--line:#eadfd8;--star:#e39a0b;--primary:#6a35c4;--on-primary:#ffffff;--ts:70%;--tl:94%;--ic:38%;--grad:linear-gradient(120deg,#ffb52e,#ff6658 42%,#c13fc4 78%,#7a45e0);--wash:linear-gradient(140deg,#fff1d6,#ffe1dc 50%,#efe0ff);--m1:#d8463d;--m2:#eda29c;--m3:#cfcbdc;--m4:#93bdf0;--m5:#257de0;--pos:#257de0;--neg:#d8463d;
+--display:"Instrument Serif",Georgia,"Times New Roman",serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#17111c;--surface:#221a2a;--ink:#f6eef4;--muted:#b3a4b8;--line:#3a2d42;--star:#f4b63c;--primary:#c6a3ff;--on-primary:#17111c;--ts:35%;--tl:22%;--ic:78%;--wash:linear-gradient(140deg,#3b2a1d,#40212f 50%,#2d2249);--m1:#e8605a;--m2:#8f4744;--m3:#4a4466;--m4:#2f5d96;--m5:#338ced;--pos:#338ced;--neg:#e8605a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#17111c;--surface:#221a2a;--ink:#f6eef4;--muted:#b3a4b8;--line:#3a2d42;--star:#f4b63c;--primary:#c6a3ff;--on-primary:#17111c;--ts:35%;--tl:22%;--ic:78%;--wash:linear-gradient(140deg,#3b2a1d,#40212f 50%,#2d2249);--m1:#e8605a;--m2:#8f4744;--m3:#4a4466;--m4:#2f5d96;--m5:#338ced;--pos:#338ced;--neg:#e8605a}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-text-size-adjust:100%}
-h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0;line-height:1.08}
+body::before{content:"";display:block;height:4px;background:var(--grad)}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px 48px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px 18px}
 .muted{color:var(--muted)}
 .small{font-size:13.5px}
 [hidden]{display:none!important}
@@ -35,44 +36,48 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.1 1.2-6.6L2.5 9.5l6.6-.9z" stroke-linejoin="round"/></symbol><symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9-9.6C2 7.5 4.2 5 7 5c2 0 3.7 1.1 5 3 1.3-1.9 3-3 5-3 2.8 0 5 2.5 4 5.9-1.5 5-9 9.6-9 9.6z" stroke-linejoin="round"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.1 1.2-6.6L2.5 9.5l6.6-.9z" stroke-linejoin="round"/></symbol><symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9-9.6C2 7.5 4.2 5 7 5c2 0 3.7 1.1 5 3 1.3-1.9 3-3 5-3 2.8 0 5 2.5 4 5.9-1.5 5-9 9.6-9 9.6z" stroke-linejoin="round"/></symbol>
+<!-- Icônes : Phosphor Icons (licence MIT) -->
+<symbol id="i-moon-stars" viewBox="0 0 256 256" fill="currentColor"><path d="M210.69,158.18A88,88,0,1,1,97.82,45.31,96.08,96.08,0,0,0,192,160,96.78,96.78,0,0,0,210.69,158.18Z" opacity="0.2"/><path d="M240,96a8,8,0,0,1-8,8H216v16a8,8,0,0,1-16,0V104H184a8,8,0,0,1,0-16h16V72a8,8,0,0,1,16,0V88h16A8,8,0,0,1,240,96ZM144,56h8v8a8,8,0,0,0,16,0V56h8a8,8,0,0,0,0-16h-8V32a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16Zm72.77,97a8,8,0,0,1,1.43,8A96,96,0,1,1,95.07,37.8a8,8,0,0,1,10.6,9.06A88.07,88.07,0,0,0,209.14,150.33,8,8,0,0,1,216.77,153Zm-19.39,14.88c-1.79.09-3.59.14-5.38.14A104.11,104.11,0,0,1,88,64c0-1.79,0-3.59.14-5.38A80,80,0,1,0,197.38,167.86Z"/></symbol><symbol id="i-lightning" viewBox="0 0 256 256" fill="currentColor"><path d="M96,240l16-80L48,136,160,16,144,96l64,24Z" opacity="0.2"/><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z"/></symbol><symbol id="i-wine" viewBox="0 0 256 256" fill="currentColor"><path d="M182.48,162.5a79.77,79.77,0,0,1-109,0A55.86,55.86,0,0,1,58.3,105.93l1.57-5.31h0C72.49,95.21,95.2,91.4,128,108c35.86,18.16,59.67,11.89,71.42,5.84h0A55.72,55.72,0,0,1,182.48,162.5Z" opacity="0.2"/><path d="M205.33,103.67,183.56,29.74A8,8,0,0,0,175.89,24H80.11a8,8,0,0,0-7.67,5.74L50.67,103.67a63.46,63.46,0,0,0,17.42,64.67A87.41,87.41,0,0,0,120,191.63V232H88a8,8,0,1,0,0,16h80a8,8,0,1,0,0-16H136V191.63a87.39,87.39,0,0,0,51.91-23.29A63.48,63.48,0,0,0,205.33,103.67ZM86.09,40h83.82L190,108.19c.09.3.17.6.25.9-21.42,7.68-45.54-1.6-58.63-8.23C106.43,88.11,86.43,86.49,71.68,88.93ZM177,156.65a71.69,71.69,0,0,1-98,0,47.55,47.55,0,0,1-13-48.46l.45-1.52c12-4.06,31.07-5.14,57.93,8.47,11.15,5.65,29.16,12.85,48.43,12.85a68.64,68.64,0,0,0,19.05-2.6A47.2,47.2,0,0,1,177,156.65Z"/></symbol><symbol id="i-baby" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.2"/><path d="M92,140a12,12,0,1,1,12-12A12,12,0,0,1,92,140Zm72-24a12,12,0,1,0,12,12A12,12,0,0,0,164,116Zm-12.27,45.23a45,45,0,0,1-47.46,0,8,8,0,0,0-8.54,13.54,61,61,0,0,0,64.54,0,8,8,0,0,0-8.54-13.54ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88.11,88.11,0,0,0-84.09-87.91C120.32,56.38,120,71.88,120,72a8,8,0,0,0,16,0,8,8,0,0,1,16,0,24,24,0,0,1-48,0c0-.73.13-14.3,8.46-30.63A88,88,0,1,0,216,128Z"/></symbol><symbol id="i-briefcase" viewBox="0 0 256 256" fill="currentColor"><path d="M224,118.31V200a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V118.31h0A191.14,191.14,0,0,0,128,144,191.08,191.08,0,0,0,224,118.31Z" opacity="0.2"/><path d="M104,112a8,8,0,0,1,8-8h32a8,8,0,0,1,0,16H112A8,8,0,0,1,104,112ZM232,72V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V72A16,16,0,0,1,40,56H80V48a24,24,0,0,1,24-24h48a24,24,0,0,1,24,24v8h40A16,16,0,0,1,232,72ZM96,56h64V48a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8ZM40,72v41.62A184.07,184.07,0,0,0,128,136a184,184,0,0,0,88-22.39V72ZM216,200V131.63A200.25,200.25,0,0,1,128,152a200.19,200.19,0,0,1-88-20.36V200H216Z"/></symbol><symbol id="i-bowl-food" viewBox="0 0 256 256" fill="currentColor"><path d="M224,112a96,96,0,0,1-56,87.3V208a8,8,0,0,1-8,8H96a8,8,0,0,1-8-8v-8.7A96,96,0,0,1,32,112Z" opacity="0.2"/><path d="M224,104h-8.37a88,88,0,0,0-175.26,0H32a8,8,0,0,0-8,8,104.35,104.35,0,0,0,56,92.28V208a16,16,0,0,0,16,16h64a16,16,0,0,0,16-16v-3.72A104.35,104.35,0,0,0,232,112,8,8,0,0,0,224,104ZM173.48,56.23q2.75,2.25,5.27,4.75a87.92,87.92,0,0,0-49.15,43H100.1A72.26,72.26,0,0,1,168,56C169.83,56,171.66,56.09,173.48,56.23Zm15.91,18.2A71.45,71.45,0,0,1,199.54,104H148.12A71.84,71.84,0,0,1,189.39,74.43ZM128,40a71.87,71.87,0,0,1,19,2.57A88.36,88.36,0,0,0,83.33,104H56.46A72.08,72.08,0,0,1,128,40Zm36.66,152A8,8,0,0,0,160,199.3V208H96v-8.7A8,8,0,0,0,91.34,192a88.29,88.29,0,0,1-51-72H215.63A88.29,88.29,0,0,1,164.66,192Z"/></symbol><symbol id="i-sun" viewBox="0 0 256 256" fill="currentColor"><path d="M184,128a56,56,0,1,1-56-56A56,56,0,0,1,184,128Z" opacity="0.2"/><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></symbol><symbol id="i-thermometer" viewBox="0 0 256 256" fill="currentColor"><path d="M152,138V48a32,32,0,0,0-64,0v90a56,56,0,1,0,64,0Zm-32,70a24,24,0,1,1,24-24A24,24,0,0,1,120,208Z" opacity="0.2"/><path d="M212,56a28,28,0,1,0,28,28A28,28,0,0,0,212,56Zm0,40a12,12,0,1,1,12-12A12,12,0,0,1,212,96Zm-84,57V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,120,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,96,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,120,232Z"/></symbol><symbol id="i-person-simple-run" viewBox="0 0 256 256" fill="currentColor"><path d="M176,56a24,24,0,1,1-24-24A24,24,0,0,1,176,56Z" opacity="0.2"/><path d="M152,88a32,32,0,1,0-32-32A32,32,0,0,0,152,88Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,40Zm67.31,100.68c-.61.28-7.49,3.28-19.67,3.28-13.85,0-34.55-3.88-60.69-20a169.31,169.31,0,0,1-15.41,32.34,104.29,104.29,0,0,1,31.31,15.81C173.92,186.65,184,207.35,184,232a8,8,0,0,1-16,0c0-41.7-34.69-56.71-54.14-61.85-.55.7-1.12,1.41-1.69,2.1-19.64,23.8-44.25,36.18-71.63,36.18A92.29,92.29,0,0,1,31.2,208,8,8,0,0,1,32.8,192c25.92,2.59,48.47-7.49,67-30,12.49-15.14,21-33.61,25.25-47C86.13,92.34,61.27,111.63,61,111.84A8,8,0,1,1,51,99.36c1.5-1.2,37.22-29,89.51,6.57,45.47,30.91,71.93,20.31,72.18,20.19a8,8,0,1,1,6.63,14.56Z"/></symbol><symbol id="i-users-three" viewBox="0 0 256 256" fill="currentColor"><path d="M168,144a40,40,0,1,1-40-40A40,40,0,0,1,168,144ZM64,56A32,32,0,1,0,96,88,32,32,0,0,0,64,56Zm128,0a32,32,0,1,0,32,32A32,32,0,0,0,192,56Z" opacity="0.2"/><path d="M244.8,150.4a8,8,0,0,1-11.2-1.6A51.6,51.6,0,0,0,192,128a8,8,0,0,1,0-16,24,24,0,1,0-23.24-30,8,8,0,1,1-15.5-4A40,40,0,1,1,219,117.51a67.94,67.94,0,0,1,27.43,21.68A8,8,0,0,1,244.8,150.4ZM190.92,212a8,8,0,1,1-13.85,8,57,57,0,0,0-98.15,0,8,8,0,1,1-13.84-8,72.06,72.06,0,0,1,33.74-29.92,48,48,0,1,1,58.36,0A72.06,72.06,0,0,1,190.92,212ZM128,176a32,32,0,1,0-32-32A32,32,0,0,0,128,176ZM72,120a8,8,0,0,0-8-8A24,24,0,1,1,87.24,82a8,8,0,1,0,15.5-4A40,40,0,1,0,37,117.51,67.94,67.94,0,0,0,9.6,139.19a8,8,0,1,0,12.8,9.61A51.6,51.6,0,0,1,64,128,8,8,0,0,0,72,120Z"/></symbol><symbol id="i-device-mobile" viewBox="0 0 256 256" fill="currentColor"><path d="M192,56V200H64V56Z" opacity="0.2"/><path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z"/></symbol><symbol id="i-heart" viewBox="0 0 256 256" fill="currentColor"><path d="M232,102c0,66-104,122-104,122S24,168,24,102A54,54,0,0,1,78,48c22.59,0,41.94,12.31,50,32,8.06-19.69,27.41-32,50-32A54,54,0,0,1,232,102Z" opacity="0.2"/><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"/></symbol><symbol id="i-laptop" viewBox="0 0 256 256" fill="currentColor"><path d="M216,72V176H40V72A16,16,0,0,1,56,56H200A16,16,0,0,1,216,72Z" opacity="0.2"/><path d="M232,168h-8V72a24,24,0,0,0-24-24H56A24,24,0,0,0,32,72v96H24a8,8,0,0,0-8,8v16a24,24,0,0,0,24,24H216a24,24,0,0,0,24-24V176A8,8,0,0,0,232,168ZM48,72a8,8,0,0,1,8-8H200a8,8,0,0,1,8,8v96H48ZM224,192a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8v-8H224ZM152,88a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16h32A8,8,0,0,1,152,88Z"/></symbol><symbol id="i-couch" viewBox="0 0 256 256" fill="currentColor"><path d="M240,120v48a8,8,0,0,1-8,8H24a8,8,0,0,1-8-8V120a8,8,0,0,1,8-8V72a8,8,0,0,1,8-8H224a8,8,0,0,1,8,8v40A8,8,0,0,1,240,120Z" opacity="0.2"/><path d="M240,106.17V72a16,16,0,0,0-16-16H32A16,16,0,0,0,16,72v34.17A16,16,0,0,0,8,120v48a16,16,0,0,0,16,16h8v16a8,8,0,0,0,16,0V184H208v16a8,8,0,0,0,16,0V184h8a16,16,0,0,0,16-16V120A16,16,0,0,0,240,106.17ZM224,104h-8a16,16,0,0,0-16,16v16H136V72h88ZM120,72v64H56V120a16,16,0,0,0-16-16H32V72Zm112,96H24V120H40v24a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V120h16Z"/></symbol><symbol id="i-island" viewBox="0 0 256 256" fill="currentColor"><path d="M32,140a20,20,0,1,1,20,20A20,20,0,0,1,32,140Zm96,52c-64,0-104,32-104,32H232S192,192,128,192Z" opacity="0.2"/><path d="M238.25,229A8,8,0,0,1,227,230.25c-.37-.3-38.82-30.25-99-30.25S29.36,230,29,230.26a8,8,0,0,1-10-12.51c1.63-1.3,38.52-30.26,98.29-33.45A119.94,119.94,0,0,1,114,146.37c1.74-21.71,10.92-50.63,43-72.48a66.19,66.19,0,0,0-15-1.87l-1.67,0c-19,.62-30.94,11.71-36.5,33.92A8,8,0,0,1,96,112a7.64,7.64,0,0,1-1.94-.24,8,8,0,0,1-5.82-9.7c9.25-36.95,33.11-45.42,51.5-46a81.48,81.48,0,0,1,21.68,2.45c-3.83-6.33-9.43-12.93-17.21-16.25-10-4.24-22.17-2.39-36.31,5.51a8,8,0,0,1-7.8-14c18.74-10.45,35.72-12.54,50.48-6.2,12.49,5.36,20.73,15.78,25.87,25,6.18-9.64,13.88-16.17,22.39-18.94,11.86-3.87,24.64-.72,38,9.37a8,8,0,0,1-9.64,12.76c-8.91-6.73-16.77-9.06-23.35-6.93-7.29,2.35-12.87,10-16.37,16.61A70.46,70.46,0,0,1,208,73.07c14.61,8.35,32,26.05,32,62.94a8,8,0,0,1-16,0c0-23.46-8.07-40-24-49a50.49,50.49,0,0,0-5.75-2.8,55.64,55.64,0,0,1,5.06,33.06,59.41,59.41,0,0,1-8.86,23.41,8,8,0,0,1-13.09-9.2c.74-1.09,16.33-24.38-3.26-49.37-27,15.21-41.89,37.25-44.16,65.59a104.27,104.27,0,0,0,3.83,36.44c62.65,1.81,101.52,32.33,103.2,33.66A8,8,0,0,1,238.25,229ZM24,140a28,28,0,1,1,28,28A28,28,0,0,1,24,140Zm16,0a12,12,0,1,0,12-12A12,12,0,0,0,40,140Z"/></symbol><symbol id="logo" viewBox="100 100 824 824"><path transform="rotate(0.00 512 512)" d="M512 512C420 430 410 250 512 132C614 250 604 430 512 512Z" fill="#ffc233" opacity=".62"/><path transform="rotate(25.71 512 512)" d="M512 512C420 430 410 250 512 132C614 250 604 430 512 512Z" fill="#ffa533" opacity=".62"/><path transform="rotate(51.43 512 512)" d="M512 512C420 430 410 250 512 132C614 250 604 430 512 512Z" fill="#ff8540" opacity=".62"/><path transform="rotate(77.14 512 512)" d="M512 512C420 430 410 250 512 132C614 250 604 430 512 512Z" fill="#ff6658" opacity=".62"/><path transform="rotate(102.86 512 512)" d="M512 512C420 430 410 250 512 132C614 250 604 430 512 512Z" fill="#f8507c" opacity=".62"/><path transform="rotate(128.57 512 512)" d="M512 512C420 430 410 250 512 132C614 250 604 430 512 512Z" fill="#e0449f" opacity=".62"/><path transform="rotate(154.29 512 512)" d="M512 512C420 430 410 250 512 132C614 250 604 430 512 512Z" fill="#b944c8" opacity=".62"/><path transform="rotate(180.00 512 512)" d="M512 512C420 430 410 250 512 132C614 250 604 430 512 512Z" fill="#8b4ae0" opacity=".62"/><path transform="rotate(205.71 512 512)" d="M512 512C420 430 410 250 512 132C614 250 604 430 512 512Z" fill="#b944c8" opacity=".62"/><path transform="rotate(231.43 512 512)" d="M512 512C420 430 410 250 512 132C614 250 604 430 512 512Z" fill="#e0449f" opacity=".62"/><path transform="rotate(257.14 512 512)" d="M512 512C420 430 410 250 512 132C614 250 604 430 512 512Z" fill="#f8507c" opacity=".62"/><path transform="rotate(282.86 512 512)" d="M512 512C420 430 410 250 512 132C614 250 604 430 512 512Z" fill="#ff6658" opacity=".62"/><path transform="rotate(308.57 512 512)" d="M512 512C420 430 410 250 512 132C614 250 604 430 512 512Z" fill="#ff8540" opacity=".62"/><path transform="rotate(334.29 512 512)" d="M512 512C420 430 410 250 512 132C614 250 604 430 512 512Z" fill="#ffa533" opacity=".62"/><circle cx="512" cy="512" r="70" fill="#fffaf0"/><circle cx="512" cy="512" r="44" fill="none" stroke="#ffb52e" stroke-width="8"/></symbol></svg>
 
 <style>
 .top{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px}
 .brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.brand h1{font-size:21px;font-weight:700;letter-spacing:-.01em;color:var(--primary)}
+.brand h1{font-size:28px;display:flex;align-items:center;gap:8px}
+.brand .logo{width:30px;height:30px}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
 .tabs a{text-align:center;text-decoration:none;color:var(--muted);font-weight:600;font-size:14.5px;padding:8px 4px;border-radius:999px}
-.tabs a[aria-current="page"]{background:var(--grad);color:#fff}
+.tabs a[aria-current="page"]{background:var(--ink);color:var(--bg)}
 .status{font-size:12.5px;color:var(--muted);text-align:right}
 </style>
 <div class="wrap">
 <header class="top">
-  <div class="brand"><h1>Daily Mood ✨</h1><span class="status" id="status" role="status">Connexion…</span></div>
+  <div class="brand"><h1><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>Daily Mood</h1><span class="status" id="status" role="status">Connexion…</span></div>
   <nav class="tabs" aria-label="Sections">
-    <a href="#ce-soir" data-tab="ce-soir" aria-current="page">🌙 Ce soir</a>
-    <a href="#analyse" data-tab="analyse">📊 Analyse</a>
-    <a href="#annee" data-tab="annee">🗓️ Année</a>
+    <a href="#ce-soir" data-tab="ce-soir" aria-current="page">Ce soir</a>
+    <a href="#analyse" data-tab="analyse">Analyse</a>
+    <a href="#annee" data-tab="annee">Année</a>
   </nav>
 </header>
 
 <style>
 .view{display:flex;flex-direction:column;gap:14px}
-.hero{position:relative;padding:22px 18px 20px;background:var(--grad);color:#fff;border:0;box-shadow:0 10px 28px -14px #b13fc4}
-.hero :focus-visible{outline-color:#fff}
-.hero .muted{color:rgba(255,255,255,.88)}
-.face{position:absolute;right:16px;top:14px;font-size:46px;line-height:1}
-.hero .day{font-size:13.5px;color:rgba(255,255,255,.88);font-weight:600;text-transform:capitalize}
-.hero h2{font-size:clamp(27px,7.6vw,36px);font-weight:700;letter-spacing:-.02em;margin-top:4px;padding-right:56px}
-.mood{display:flex;gap:2px;margin:16px -6px 4px}
-.mood button{flex:1;max-width:72px;aspect-ratio:1;background:none;border:0;padding:6px;border-radius:14px}
-.mood svg{width:100%;height:100%;fill:rgba(255,255,255,.12);stroke:rgba(255,255,255,.8);stroke-width:1.4;transition:transform .15s}
-.mood button[aria-pressed="true"] svg{fill:#ffd43b;stroke:#ffd43b}
+.hero{position:relative;overflow:hidden;padding:24px 18px 20px;background:var(--wash)}
+.hero .rose{position:absolute;right:-70px;top:-74px;width:230px;height:230px;pointer-events:none}
+.hero>*:not(.rose){position:relative}
+.hero .day{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.hero h2{font-size:clamp(34px,9.6vw,44px);letter-spacing:-.01em;margin-top:8px;padding-right:96px}
+.mood{display:flex;gap:2px;margin:18px -6px 4px}
+.mood button{flex:1;max-width:72px;aspect-ratio:1;background:none;border:0;padding:7px;border-radius:14px}
+.mood svg{width:100%;height:100%;fill:none;stroke:var(--muted);stroke-width:1.2;transition:transform .15s}
+.mood button[aria-pressed="true"] svg{fill:var(--star);stroke:var(--star)}
 .mood button:active svg{transform:scale(.88)}
 .moodlabel{min-height:1.45em;font-weight:600}
-.daterow{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:rgba(255,255,255,.9)}
-.daterow input{color-scheme:dark;color:#fff;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:10px;padding:6px 8px;font-size:14px}
-.ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:hsl(var(--h) var(--ts) var(--tl))}
+.daterow{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--muted)}
+.daterow input{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:14px}
+.ico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:hsl(var(--h) var(--ts) var(--tl));color:hsl(var(--h) 62% var(--ic))}
+.ico svg{width:21px;height:21px}
+.mi{width:18px;height:18px;vertical-align:-3px;margin-right:7px;color:hsl(var(--h,270) 62% var(--ic))}
 .q{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 10px;padding:13px 0;border-top:1px solid var(--line)}
 .q:first-of-type{border-top:0;padding-top:2px}
 .q .name{font-weight:600;line-height:1.2}
@@ -88,18 +93,19 @@ button{cursor:pointer}
 .scale .heart[aria-pressed="true"] svg{fill:#e0457b;stroke:#e0457b}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chips button{border:1.5px solid var(--line);background:none;border-radius:999px;padding:9px 16px;font-weight:600}
-.chips button[aria-pressed="true"]{background:var(--grad);border-color:transparent;color:#fff}
-h3.sec{font-size:17px;font-weight:700}
+.chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chips button[aria-pressed="true"] .mi{color:inherit}
+h3.sec{font-size:24px}
 textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical}
 .actions{display:flex;flex-direction:column;gap:10px}
-.btn{border:0;border-radius:14px;padding:15px 18px;font-weight:600;font-size:16.5px;background:var(--grad);color:#fff;box-shadow:0 10px 24px -14px #b13fc4}
+.btn{border:0;border-radius:999px;padding:16px 18px;font-weight:700;font-size:16px;letter-spacing:.01em;background:var(--ink);color:var(--bg)}
 .btn.ghost{background:none;box-shadow:none;color:var(--neg);border:1.5px solid var(--line);font-size:15px;padding:11px}
 .msg{min-height:1.45em;text-align:center;font-weight:600}
 .msg a{color:var(--primary)}
 </style>
 <main id="v-ce-soir" class="view">
   <section class="card hero">
-    <div class="face" id="moodFace" aria-hidden="true">🌙</div>
+    <svg class="rose" aria-hidden="true"><use href="#logo"/></svg>
     <div class="day" id="heroDay">&nbsp;</div>
     <h2>Comment était votre journée&nbsp;?</h2>
     <div class="mood" id="mood" role="group" aria-label="Humeur sur 5 étoiles"></div>
@@ -107,21 +113,21 @@ textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:
     <label class="daterow" for="f-date">Jour noté <input type="date" id="f-date"></label>
   </section>
   <section class="card" id="missedCard" hidden>
-    <h3 class="sec">⏰ Jours à rattraper</h3>
+    <h3 class="sec">Jours à rattraper</h3>
     <p class="muted small" style="margin:4px 0 0">Touchez un jour pour le remplir, quand vous voulez.</p>
     <div class="chips" id="missed"></div>
   </section>
   <section class="card">
-    <h3 class="sec">✨ Ce qui s'est passé</h3>
+    <h3 class="sec">Ce qui s'est passé</h3>
     <p class="muted small" style="margin:4px 0 8px">De 0 à 3 étoiles, et un cœur pour le sexe. Laissez vide ce qui ne s'applique pas.</p>
     <div id="factors"></div>
   </section>
   <section class="card">
-    <h3 class="sec">🗓️ Type de journée</h3>
+    <h3 class="sec">Type de journée</h3>
     <div class="chips" id="types" role="group" aria-label="Type de journée"></div>
   </section>
   <section class="card">
-    <label class="sec" for="f-note" style="font:700 17px/1.1 var(--display)">✍️ Un mot sur la journée</label>
+    <label class="sec" for="f-note" style="font:400 24px/1.1 var(--display)">Un mot sur la journée</label>
     <textarea id="f-note" placeholder="Facultatif" maxlength="500"></textarea>
   </section>
   <div class="actions">
@@ -133,15 +139,14 @@ textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:
 
 <style>
 .banner{border:1.5px dashed var(--muted);border-radius:14px;padding:11px 14px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.banner b{font-family:var(--display)}
+.banner b{font-weight:700}
 .link{background:none;border:0;padding:0;color:var(--primary);font-weight:600;text-decoration:underline;font-size:14px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{--h:258;background:hsl(var(--h) var(--ts) var(--tl));border:0;border-radius:16px;padding:13px 14px;min-width:0}
-.tile:nth-child(2){--h:200}.tile:nth-child(3){--h:150}.tile:nth-child(4){--h:345}
-.tile .k{font-size:12.5px;color:var(--ink);font-weight:600}
-.tile .v{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.15;margin-top:3px;overflow-wrap:anywhere}
-.tile .v.txt{font-size:19px}
-.tile .s{font-size:12.5px;color:var(--ink);opacity:.75}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.tile .k{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+.tile .v{font-family:var(--display);font-size:34px;line-height:1.1;margin-top:5px;overflow-wrap:anywhere}
+.tile .v.txt{font-size:25px}
+.tile .s{font-size:12.5px;color:var(--muted)}
 .imp summary{list-style:none;display:grid;grid-template-columns:minmax(116px,42%) 1fr 46px;gap:10px;align-items:center;padding:9px 0;cursor:pointer}
 .imp summary::-webkit-details-marker{display:none}
 .imp .n{font-weight:600;font-size:14.5px;line-height:1.2}
@@ -165,14 +170,14 @@ textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:
 .chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
 .tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12.5px;line-height:1.35;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translateX(-50%)}
 .types3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.types3 .tile{padding:11px 12px}
+.types3 .tile{padding:12px;background:var(--bg)}
 .note{font-size:13.5px;color:var(--muted)}
 </style>
 <main id="v-analyse" class="view" hidden>
   <div class="banner" id="demoBanner" hidden><span><b>Données d'exemple.</b> <span id="demoText"></span></span><button class="link" id="demoToggle" type="button" hidden></button></div>
   <div class="tiles" id="tiles"></div>
   <section class="card">
-    <h3 class="sec">🎯 Ce qui joue sur votre humeur</h3>
+    <h3 class="sec">Ce qui joue sur votre humeur</h3>
     <p class="note" style="margin:6px 0 4px">Écart d'humeur moyen entre les jours à 2–3 étoiles et les jours à 0–1 étoile, pour chaque facteur (pour le cœur : jours avec ou sans). Touchez une ligne pour le détail.</p>
     <div class="legend"><span><i style="width:12px;height:12px;border-radius:3px;background:var(--pos)"></i>Meilleure humeur</span><span><i style="width:12px;height:12px;border-radius:3px;background:var(--neg)"></i>Moins bonne humeur</span></div>
     <div id="impacts"></div>
@@ -180,16 +185,16 @@ textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:
     <p class="note" id="impNote" style="margin:12px 0 0"></p>
   </section>
   <section class="card">
-    <h3 class="sec">📈 Humeur au fil des jours</h3>
+    <h3 class="sec">Humeur au fil des jours</h3>
     <div class="legend"><span><i style="width:8px;height:8px;border-radius:50%;background:var(--muted)"></i>Humeur du jour</span><span><i style="width:16px;height:2px;background:var(--primary)"></i>Moyenne sur 7 jours</span></div>
     <div class="chart" id="trend"></div>
   </section>
   <section class="card">
-    <h3 class="sec">🗓️ Selon le type de journée</h3>
+    <h3 class="sec">Selon le type de journée</h3>
     <div class="types3" id="byType"></div>
   </section>
   <section class="card">
-    <h3 class="sec">🔥 Jours d'affilée</h3>
+    <h3 class="sec">Jours d'affilée</h3>
     <div class="types3" id="streaks"></div>
     <p class="note" style="margin:10px 0 0">Seuls comptent les jours notés « 0 ». Un jour non noté, ou une ligne laissée vide, interrompt la série.</p>
   </section>
@@ -198,7 +203,7 @@ textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:
 
 <style>
 .yrnav{display:flex;align-items:center;justify-content:center;gap:18px}
-.yrnav h2{font-size:30px;font-weight:700;min-width:3.2em;text-align:center}
+.yrnav h2{font-size:40px;min-width:3em;text-align:center}
 .yrnav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);font-size:22px;line-height:1}
 .yrnav button:disabled{opacity:.35;cursor:default}
 .pix{display:grid;grid-template-columns:20px repeat(12,1fr);gap:3px;align-items:center}
@@ -215,17 +220,17 @@ textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:
   <div class="yrnav"><button type="button" id="yrPrev" aria-label="Année précédente">‹</button><h2 id="yrTitle" class="num">&nbsp;</h2><button type="button" id="yrNext" aria-label="Année suivante">›</button></div>
   <div class="types3" id="yrTiles"></div>
   <section class="card">
-    <h3 class="sec">📈 Humeur moyenne par mois</h3>
+    <h3 class="sec">Humeur moyenne par mois</h3>
     <div class="chart" id="yrChart"></div>
   </section>
   <section class="card">
-    <h3 class="sec">🎨 L'année jour par jour</h3>
+    <h3 class="sec">L'année jour par jour</h3>
     <p class="note" style="margin:6px 0 4px">Une case par jour, un mois par colonne. Touchez une case pour remplir ou corriger ce jour.</p>
     <div class="legend" id="yrLegend"></div>
     <div class="pix" id="yrPix" style="margin-top:8px"></div>
   </section>
   <section class="card">
-    <h3 class="sec">💾 Mes données</h3>
+    <h3 class="sec">Mes données</h3>
     <p class="note" style="margin:6px 0 10px">Copiez vos notes pour les sauvegarder ou les déplacer vers un autre appareil, puis collez-les ici pour les récupérer.</p>
     <label class="small muted" for="io-text">Données à importer</label>
     <textarea id="io-text" placeholder="Collez ici le texte de vos données" style="margin-top:4px;font-size:13px"></textarea>
@@ -233,7 +238,7 @@ textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:
     <div class="msg" id="io-msg" role="status" style="margin-top:10px;text-align:left"></div>
   </section>
   <section class="card" id="syncCard" hidden>
-    <h3 class="sec">☁️ Synchronisation</h3>
+    <h3 class="sec">Synchronisation</h3>
     <p class="note" style="margin:6px 0 10px">Reliez l'application à votre serveur Cloudflare pour retrouver vos notes sur tous vos appareils. L'adresse et le code restent enregistrés dans ce navigateur.</p>
     <label class="small muted" for="sync-url">Adresse du serveur</label>
     <input class="field" type="url" id="sync-url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://daily-mood.exemple.workers.dev">
@@ -247,21 +252,21 @@ textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:
 
 <script>
 const FACTORS=[
- {k:'sommeil',e:'😴',h:245,n:'Sommeil',l:['Très mauvaise nuit','Nuit moyenne','Bonne nuit','Excellente nuit']},
- {k:'energie',e:'⚡',h:48,n:'Énergie',l:['Épuisé','Fatigué','En forme',"Plein d'énergie"]},
- {k:'alcool',e:'🍷',h:340,n:'Alcool',l:['Aucun','Un verre','Quelques verres','Beaucoup']},
- {k:'enfants',e:'🧒',h:28,n:'Stress des enfants',l:['Aucun','Léger','Marqué','Fort']},
- {k:'travail',e:'😰',h:205,n:'Stress au travail',l:['Aucun','Léger','Marqué','Fort']},
- {k:'alimentation',e:'🥗',h:135,n:'Alimentation',l:['Mauvaise','Moyenne','Bonne','Très bonne']},
- {k:'meteo',e:'☀️',h:42,n:'Beau temps',l:['Mauvais temps','Gris','Éclaircies','Grand soleil']},
- {k:'maladie',e:'🤒',h:5,n:'Maladie',l:['Aucune','Petite gêne','Malade','Très malade']},
- {k:'sport',e:'🏃',h:165,n:'Activité physique',l:['Aucune','Un peu','Bonne séance','Intense']},
- {k:'social',e:'🥳',h:290,n:'Vie sociale',l:['Personne vue','Un peu','Bon moment','Très entouré']},
- {k:'reseaux',e:'📱',h:220,n:'Réseaux sociaux',l:['Pas du tout','Un peu','Pas mal','Beaucoup']},
- {k:'sexe',e:'💞',h:330,n:'Sexe',bin:true,l:['Non','Oui']}
+ {k:'sommeil',e:'moon-stars',h:245,n:'Sommeil',l:['Très mauvaise nuit','Nuit moyenne','Bonne nuit','Excellente nuit']},
+ {k:'energie',e:'lightning',h:48,n:'Énergie',l:['Épuisé','Fatigué','En forme',"Plein d'énergie"]},
+ {k:'alcool',e:'wine',h:340,n:'Alcool',l:['Aucun','Un verre','Quelques verres','Beaucoup']},
+ {k:'enfants',e:'baby',h:28,n:'Stress des enfants',l:['Aucun','Léger','Marqué','Fort']},
+ {k:'travail',e:'briefcase',h:205,n:'Stress au travail',l:['Aucun','Léger','Marqué','Fort']},
+ {k:'alimentation',e:'bowl-food',h:135,n:'Alimentation',l:['Mauvaise','Moyenne','Bonne','Très bonne']},
+ {k:'meteo',e:'sun',h:42,n:'Beau temps',l:['Mauvais temps','Gris','Éclaircies','Grand soleil']},
+ {k:'maladie',e:'thermometer',h:5,n:'Maladie',l:['Aucune','Petite gêne','Malade','Très malade']},
+ {k:'sport',e:'person-simple-run',h:165,n:'Activité physique',l:['Aucune','Un peu','Bonne séance','Intense']},
+ {k:'social',e:'users-three',h:290,n:'Vie sociale',l:['Personne vue','Un peu','Bon moment','Très entouré']},
+ {k:'reseaux',e:'device-mobile',h:220,n:'Réseaux sociaux',l:['Pas du tout','Un peu','Pas mal','Beaucoup']},
+ {k:'sexe',e:'heart',h:330,n:'Sexe',bin:true,l:['Non','Oui']}
 ];
-const TYPES=[['travail','Travail','💼'],['repos','Repos','🛋️'],['vacances','Vacances','🏖️']];
-const FACES=['🌙','😞','😕','😐','🙂','😄'];
+const TYPES=[['travail','Travail','laptop'],['repos','Repos','couch'],['vacances','Vacances','island']];
+const icon=(name,cls)=>{const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('aria-hidden','true');if(cls)sv.setAttribute('class',cls);const u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#i-'+name);sv.append(u);return sv};
 const MOODS=['','Très mauvaise journée','Mauvaise journée','Journée moyenne','Bonne journée','Excellente journée'];
 const LS='bilan-du-soir-v1';
 const $=id=>document.getElementById(id);
@@ -332,13 +337,13 @@ function buildForm(){
   const box=$('factors');
   FACTORS.forEach(f=>{
     const q=el('div','q');q.dataset.k=f.k;
-    const ic=el('span','ico',f.e);ic.style.setProperty('--h',f.h);ic.setAttribute('aria-hidden','true');q.append(ic,el('span','name',f.n));
+    const ic=el('span','ico');ic.append(icon(f.e));ic.style.setProperty('--h',f.h);ic.setAttribute('aria-hidden','true');q.append(ic,el('span','name',f.n));
     const sc=el('div','scale');sc.setAttribute('role','group');sc.setAttribute('aria-label',f.n);
     if(f.bin){const b=el('button','heart');b.type='button';b.dataset.v=1;b.setAttribute('aria-label',f.n);b.innerHTML='<svg aria-hidden="true"><use href="#heart"/></svg>';sc.append(b)}
     else for(let v=0;v<=3;v++){const b=el('button',v?'':'zero');b.type='button';b.dataset.v=v;b.setAttribute('aria-label',f.n+' : '+f.l[v]);if(v)b.innerHTML=STAR;else b.textContent='0';sc.append(b)}
     q.append(sc,el('span','lvl'));box.append(q);
   });
-  TYPES.forEach(([k,n,e])=>{const b=el('button','',e+' '+n);b.type='button';b.dataset.type=k;$('types').append(b)});
+  TYPES.forEach(([k,n,e])=>{const b=el('button');b.append(icon(e,'mi'),n);b.type='button';b.dataset.type=k;$('types').append(b)});
   $('f-date').max=today();
   $('mood').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.draft.humeur=+b.dataset.mood;touch()});
   box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.closest('.q').dataset.k,v=+b.dataset.v;
@@ -355,7 +360,6 @@ function renderForm(){
   const d=S.draft;
   $('heroDay').textContent=longDate(d.date)+(d.date===today()?'':' · jour passé');
   $('mood').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mood<=d.humeur));
-  $('moodFace').textContent=FACES[d.humeur];
   const ml=$('moodLabel');ml.textContent='';
   if(d.humeur)ml.textContent=MOODS[d.humeur];else ml.append(el('span','muted','Touchez une étoile'));
   FACTORS.forEach(f=>{
@@ -430,16 +434,16 @@ function renderAnalyse(){
   /* tuiles */
   const tiles=$('tiles');tiles.textContent='';
   const tile=(k,v,s,txt)=>{const t=el('div','tile');t.append(el('div','k',k),el('div','v num'+(txt?' txt':''),v),el('div','s',s));tiles.append(t)};
-  tile('😊 Humeur moyenne',n?fr(mean(list.map(e=>e.humeur))):'–','sur 5 étoiles');
-  tile('📅 Jours notés',String(n),n?'depuis le '+shortDate(list[0].date):'aucun pour le moment');
-  tile('💪 Ce qui aide le plus',best?best.f.e+' '+best.f.n:'–',best?'+'+fr(best.diff)+' étoile quand il est élevé':'pas encore assez de jours',true);
-  tile('🧱 Ce qui pèse le plus',worst?worst.f.e+' '+worst.f.n:'–',worst?'−'+fr(-worst.diff)+' étoile quand il est élevé':'pas encore assez de jours',true);
+  tile('Humeur moyenne',n?fr(mean(list.map(e=>e.humeur))):'–','sur 5 étoiles');
+  tile('Jours notés',String(n),n?'depuis le '+shortDate(list[0].date):'aucun pour le moment');
+  tile('Ce qui aide le plus',best?best.f.n:'–',best?'+'+fr(best.diff)+' étoile quand il est élevé':'pas encore assez de jours',true);
+  tile('Ce qui pèse le plus',worst?worst.f.n:'–',worst?'−'+fr(-worst.diff)+' étoile quand il est élevé':'pas encore assez de jours',true);
   /* barres divergentes */
   const box=$('impacts');box.textContent='';
   const D=Math.max(1,Math.ceil(Math.max(0,...ok.map(x=>Math.abs(x.diff)))*2)/2);
   ok.concat(imps.filter(x=>!x.ok)).forEach(x=>{
     const det=el('details','imp'),sm=el('summary');
-    sm.append(el('span','n',x.f.e+' '+x.f.n));
+    const nm=el('span','n');nm.style.setProperty('--h',x.f.h);nm.append(icon(x.f.e,'mi'),x.f.n);sm.append(nm);
     const tr=el('span','track');
     if(x.ok){const b=el('span','bar '+(x.diff>=0?'pos':'neg'));b.style.width=(Math.abs(x.diff)/D*50)+'%';tr.append(b)}
     sm.append(tr,el('span','val num',x.ok?(x.diff>=0?'+':'−')+fr(Math.abs(x.diff)):'…'));
@@ -456,7 +460,7 @@ function renderAnalyse(){
   /* type de journée */
   const bt=$('byType');bt.textContent='';
   TYPES.forEach(([k,name,em])=>{const a=list.filter(e=>e.type===k).map(e=>e.humeur),t=el('div','tile');
-    t.append(el('div','k',em+' '+name),el('div','v num',a.length?fr(mean(a)):'–'),el('div','s',a.length+' jour'+(a.length>1?'s':'')));bt.append(t)});
+    t.append(el('div','k',name),el('div','v num',a.length?fr(mean(a)):'–'),el('div','s',a.length+' jour'+(a.length>1?'s':'')));bt.append(t)});
 }
 function renderTrend(all){
   const box=$('trend');box.textContent='';
@@ -483,7 +487,7 @@ function renderTrend(all){
   svg.addEventListener('pointerleave',()=>{tip.hidden=true;cross.setAttribute('visibility','hidden')});
 }
 
-const STREAKS=[['alcool','💧 Sans alcool'],['reseaux','📵 Sans réseaux sociaux'],['maladie','🌿 Sans maladie']];
+const STREAKS=[['alcool','Sans alcool'],['reseaux','Sans réseaux sociaux'],['maladie','Sans maladie']];
 function streakOf(list,k){
   let run=0,best=0,prev=null;
   list.forEach(e=>{const d=dayNum(e.date),v=e.f&&e.f[k];run=v===0?(prev!==null&&d===prev+1?run+1:1):0;if(run>best)best=run;prev=d});
@@ -509,7 +513,7 @@ function renderYear(){
   const avg=byM.map(a=>a.length?mean(a):null);
   let best=-1;avg.forEach((v,i)=>{if(v!=null&&(best<0||v>avg[best]))best=i});
   const tl=$('yrTiles');tl.textContent='';
-  [['😊 Humeur moyenne',list.length?fr(mean(list.map(e=>e.humeur))):'–','sur 5 étoiles'],['📅 Jours notés',String(list.length),'en '+y],['🏆 Meilleur mois',best<0?'–':fr(avg[best]),best<0?'pas encore de notes':MNAMES[best]]]
+  [['Humeur moyenne',list.length?fr(mean(list.map(e=>e.humeur))):'–','sur 5 étoiles'],['Jours notés',String(list.length),'en '+y],['Meilleur mois',best<0?'–':fr(avg[best]),best<0?'pas encore de notes':MNAMES[best]]]
     .forEach(([k,v,sub])=>{const t=el('div','tile');t.append(el('div','k',k),el('div','v num',v),el('div','s',sub));tl.append(t)});
   /* courbe mensuelle */
   const box=$('yrChart');box.textContent='';
@@ -526,7 +530,7 @@ function renderYear(){
   }
   /* légende + cases */
   const lg=$('yrLegend');lg.textContent='';
-  for(let m=1;m<=5;m++){const sp=el('span'),sw=el('i','sw sw'+m);sp.append(sw,m+' '+FACES[m]);lg.append(sp)}
+  for(let m=1;m<=5;m++){const sp=el('span'),sw=el('i','sw sw'+m);sp.append(sw,String(m));lg.append(sp)}
   const px=$('yrPix');px.textContent='';px.append(el('span'));
   MONTHS.forEach(m=>px.append(el('span','h',m)));
   for(let d=1;d<=31;d++){
