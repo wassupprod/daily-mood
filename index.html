@@ -218,6 +218,14 @@ textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:
     <div class="legend" id="yrLegend"></div>
     <div class="pix" id="yrPix" style="margin-top:8px"></div>
   </section>
+  <section class="card">
+    <h3 class="sec">💾 Mes données</h3>
+    <p class="note" style="margin:6px 0 10px">Copiez vos notes pour les sauvegarder ou les déplacer vers un autre appareil, puis collez-les ici pour les récupérer.</p>
+    <label class="small muted" for="io-text">Données à importer</label>
+    <textarea id="io-text" placeholder="Collez ici le texte de vos données" style="margin-top:4px;font-size:13px"></textarea>
+    <div class="chips"><button type="button" id="io-import">Importer</button><button type="button" id="io-export">Copier mes données</button></div>
+    <div class="msg" id="io-msg" role="status" style="margin-top:10px;text-align:left"></div>
+  </section>
 </main>
 </div>
 
@@ -519,6 +527,36 @@ function renderYear(){
   }
 }
 
+/* ---------- Import / export ---------- */
+function cleanEntry(x){
+  if(!x||typeof x!=='object'||!/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')||x.date>today())return null;
+  const h=Math.round(+x.humeur);if(!(h>=1&&h<=5))return null;
+  const f={};FACTORS.forEach(c=>{const v=x.f&&x.f[c.k];if(Number.isInteger(v)&&v>=0&&v<=(c.bin?1:3))f[c.k]=v});
+  return{date:x.date,humeur:h,f,type:TYPES.some(t=>t[0]===x.type)?x.type:null,note:typeof x.note==='string'?x.note.slice(0,500):'',ts:+x.ts||Date.now()};
+}
+async function importData(){
+  const msg=$('io-msg');let raw;
+  try{raw=JSON.parse($('io-text').value)}catch(e){msg.textContent="Ce texte n'est pas lisible. Collez-le en entier, du premier [ au dernier ].";return}
+  const list=(Array.isArray(raw)?raw:Object.values(raw||{})).map(cleanEntry).filter(Boolean);
+  if(!list.length){msg.textContent='Aucun jour valide dans ce texte.';return}
+  msg.textContent='Import en cours…';
+  try{
+    await storeReady;
+    const m={...S.entries};
+    for(const e of list){if(S.store==='db')await S.db.doc('days/'+e.date).set(e);m[e.date]=e}
+    S.entries=m;if(S.store==='local'&&!writeLocal())throw new Error('local');
+    S.demo=false;$('io-text').value='';afterData();
+    msg.textContent=list.length+' jour'+(list.length>1?'s importés.':' importé.');
+  }catch(e){msg.textContent="L'import a échoué. Réessayez."}
+}
+async function exportData(){
+  const msg=$('io-msg'),list=Object.values(S.entries).sort((a,b)=>a.date<b.date?-1:1);
+  if(!list.length){msg.textContent='Aucun jour à copier pour le moment.';return}
+  const txt=JSON.stringify(list);
+  try{await navigator.clipboard.writeText(txt);msg.textContent=list.length+' jour'+(list.length>1?'s copiés.':' copié.')}
+  catch(e){$('io-text').value=txt;$('io-text').select();msg.textContent='Copie automatique impossible : le texte est dans le cadre ci-dessus, copiez-le à la main.'}
+}
+
 /* ---------- Navigation ---------- */
 function route(){
   let h=location.hash.slice(1);if(h==='journal')h='annee';S.tab=['ce-soir','analyse','annee'].includes(h)?h:'ce-soir';
@@ -530,6 +568,7 @@ function start(saved){
   buildForm();
   if(saved&&saved.draft&&saved.draft.date){S.draft=clone(saved.draft);S.dirty=!!saved.dirty}
   $('demoToggle').addEventListener('click',()=>{S.demo=false;renderAnalyse()});
+  $('io-import').addEventListener('click',importData);$('io-export').addEventListener('click',exportData);
   $('yrPrev').addEventListener('click',()=>{S.year--;renderYear()});$('yrNext').addEventListener('click',()=>{S.year++;renderYear()});
   addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
   route();renderAll();initStore();
