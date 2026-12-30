@@ -243,7 +243,7 @@ textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:
     <input class="field" type="url" id="sync-url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://daily-mood.exemple.workers.dev">
     <label class="small muted" for="sync-key" style="display:block;margin-top:10px">Code secret</label>
     <input class="field" type="password" id="sync-key" autocomplete="off" placeholder="16 caractères ou plus">
-    <div class="chips"><button type="button" id="sync-on">Activer</button><button type="button" id="sync-off" hidden>Désactiver</button></div>
+    <div class="chips"><button type="button" id="sync-on">Activer</button><button type="button" id="sync-test">Tester le serveur</button><button type="button" id="sync-off" hidden>Désactiver</button></div>
     <div class="msg" id="sync-msg" role="status" style="margin-top:10px;text-align:left"></div>
   </section>
 </main>
@@ -622,6 +622,18 @@ async function enableSync(){
   if(out==='ok'){lsSet(SK,syncCfg);$('sync-key').value=''}
   else{syncCfg=before;renderSync()}
 }
+async function testServer(){
+  const url=($('sync-url').value.trim()||(syncCfg&&syncCfg.url)||'').replace(/\/+$/,'');
+  if(!/^https:\/\/[^\s/]+/.test(url)){renderSync("Saisissez d'abord l'adresse du serveur, en https://");return}
+  renderSync('Test en cours…');
+  try{
+    const r=await fetch(url+'/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    let err='';try{err=(await r.json()).error||''}catch(e){}
+    renderSync(r.status===401?'Serveur prêt : le stockage et le code secret sont configurés. Il ne reste qu\'à saisir votre code et activer.'
+      :err==='not_configured'?'Le serveur répond, mais sa configuration est incomplète : il manque la liaison DAILY_MOOD ou le secret SECRET.'
+      :'Réponse inattendue du serveur (code '+r.status+').');
+  }catch(e){renderSync("Serveur injoignable depuis cette page. Vérifiez l'adresse.")}
+}
 function disableSync(){syncCfg=null;try{localStorage.removeItem(SK)}catch(e){}setStatus('Enregistré sur cet appareil');renderSync('Synchronisation désactivée. Vos notes restent sur cet appareil.')}
 function noteRemoved(date){const l=lsGet(RK,[]).filter(x=>x.date!==date);l.push({date,ts:Date.now()});lsSet(RK,l)}
 
@@ -636,7 +648,7 @@ function start(saved){
   buildForm();
   if(saved&&saved.draft&&saved.draft.date){S.draft=clone(saved.draft);S.dirty=!!saved.dirty}
   $('demoToggle').addEventListener('click',()=>{S.demo=false;renderAnalyse()});
-  $('sync-on').addEventListener('click',enableSync);$('sync-off').addEventListener('click',disableSync);
+  $('sync-on').addEventListener('click',enableSync);$('sync-test').addEventListener('click',testServer);$('sync-off').addEventListener('click',disableSync);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
   $('io-import').addEventListener('click',importData);$('io-export').addEventListener('click',exportData);
   $('yrPrev').addEventListener('click',()=>{S.year--;renderYear()});$('yrNext').addEventListener('click',()=>{S.year++;renderYear()});
