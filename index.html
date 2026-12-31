@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daily Mood</title>
-<meta name="claude:search" content="Journal d'humeur quotidien en français. Chaque soir, on note sa journée sur 5 étoiles puis des facteurs sur 0 à 3 étoiles (sommeil, énergie, alcool, stress, météo, maladie, alimentation, activité, vie sociale, réseaux sociaux) et un cœur pour le sexe et le type de journée. Interface claire et sobre, façon tableau de bord, icônes au trait. Un onglet d'analyse montre les facteurs qui font monter ou baisser l'humeur ; un onglet Année montre la moyenne par mois et une case colorée par jour. Séries de jours sans alcool, sans réseaux sociaux ou sans maladie, et rattrapage des jours oubliés. Suivi d'humeur, mood tracker, corrélations.">
+<meta name="claude:search" content="Journal d'humeur quotidien en français. Chaque soir, on note sa journée sur 5 étoiles puis des facteurs sur 0 à 3 étoiles (sommeil, énergie, alcool, stress, météo, maladie, alimentation, activité, vie sociale, réseaux sociaux) et un cœur pour le sexe et le type de journée. Interface claire et sobre, façon tableau de bord, icônes au trait. Un onglet d'analyse montre les facteurs qui font monter ou baisser l'humeur, le jour même ou le lendemain ; un onglet Année montre la moyenne par mois et une case colorée par jour. Séries de jours sans alcool, sans réseaux sociaux ou sans maladie, et rattrapage des jours oubliés. Suivi d'humeur, mood tracker, corrélations.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -156,6 +156,9 @@ textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:
 .imp .bar.neg{right:50%;background:var(--neg);border-radius:4px 0 0 4px}
 .imp .val{text-align:right;font-family:var(--mono);font-weight:500;font-size:14px}
 .imp + .imp{border-top:1px solid var(--line)}
+.imp .lag{display:block;margin:2px 0 0 25px;font-size:11.5px;font-weight:500;color:var(--muted)}
+.lv .both{font-size:13px;color:var(--ink)}
+#lagMode button{padding:7px 13px;font-size:14px}
 .lv{padding:2px 0 12px;display:grid;gap:5px}
 .lv .r{display:grid;grid-template-columns:minmax(116px,42%) 1fr 74px;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
 .lv .t{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
@@ -177,7 +180,8 @@ textarea{width:100%;min-height:76px;margin-top:10px;background:var(--bg);border:
   <div class="tiles" id="tiles"></div>
   <section class="card">
     <h3 class="sec">Ce qui joue sur votre humeur</h3>
-    <p class="note" style="margin:6px 0 4px">Écart d'humeur moyen entre les jours à 2–3 étoiles et les jours à 0–1 étoile, pour chaque facteur (pour le cœur : jours avec ou sans). Touchez une ligne pour le détail.</p>
+    <div class="chips" id="lagMode" role="group" aria-label="Moment de l'effet" style="margin-top:12px"><button type="button" data-lag="auto">Effet le plus net</button><button type="button" data-lag="0">Jour même</button><button type="button" data-lag="1">Lendemain</button></div>
+    <p class="note" id="impIntro" style="margin:10px 0 4px"></p>
     <div class="legend"><span><i style="width:12px;height:12px;border-radius:3px;background:var(--pos)"></i>Meilleure humeur</span><span><i style="width:12px;height:12px;border-radius:3px;background:var(--neg)"></i>Moins bonne humeur</span></div>
     <div id="impacts"></div>
     <div class="axis" id="impAxis"></div>
@@ -282,20 +286,20 @@ const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 
 const blank=date=>({date,humeur:0,f:{},type:null,note:''});
-const S={entries:{},loaded:false,store:'pending',db:null,draft:blank(today()),dirty:false,demo:false,tab:'ce-soir',year:new Date().getFullYear(),confirmDel:false};
+const S={entries:{},loaded:false,store:'pending',db:null,draft:blank(today()),dirty:false,demo:false,lagMode:'auto',tab:'ce-soir',year:new Date().getFullYear(),confirmDel:false};
 
 /* ---------- Exemple (jamais enregistré) ---------- */
 function sample(){
   let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
   const pick=w=>{let x=r(),i=0;for(;i<w.length-1&&(x-=w[i])>0;i++);return i};
-  const out={},end=dayNum(today())-1;
+  const out={},end=dayNum(today())-1;let prev=null;
   for(let i=41;i>=0;i--){
     const d=new Date((end-i)*864e5),date=d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
     const wd=d.getUTCDay(),vac=i>=14&&i<=20,type=vac?'vacances':(wd===0||wd===6?'repos':'travail');
     const f={sommeil:pick([.12,.3,.4,.18]),alcool:pick(type==='travail'?[.6,.25,.1,.05]:[.3,.3,.25,.15]),enfants:pick([.3,.35,.25,.1]),
       travail:type==='travail'?pick([.15,.35,.3,.2]):0,alimentation:pick([.1,.3,.4,.2]),meteo:pick([.25,.3,.25,.2]),maladie:pick([.82,.1,.06,.02]),sport:pick([.45,.3,.2,.05]),social:pick([.25,.35,.3,.1]),reseaux:pick([.15,.35,.3,.2])};f.energie=Math.max(0,Math.min(3,f.sommeil+pick([.25,.5,.25])-1));if(r()<.28)f.sexe=1;
-    const m=4.2+.55*(f.sommeil-1.5)-.3*f.alcool-.3*f.enfants-.28*f.travail+.2*(f.meteo-1.5)-.6*f.maladie+.25*f.sport+.25*(f.energie-1.5)+.3*(f.social-1.2)-.2*(f.reseaux-1.5)+(f.sexe?.5:0)+.15*(f.alimentation-1.5)+(vac?.9:0)+(r()-.5)*1.2;
-    out[date]={date,humeur:Math.max(1,Math.min(5,Math.round(m))),f,type,note:''};
+    const m=4.2+.55*(f.sommeil-1.5)-.05*f.alcool-(prev?.7*prev.alcool-.25*prev.sport:0)-.3*f.enfants-.28*f.travail+.2*(f.meteo-1.5)-.6*f.maladie+.25*f.sport+.25*(f.energie-1.5)+.3*(f.social-1.2)-.2*(f.reseaux-1.5)+(f.sexe?.5:0)+.15*(f.alimentation-1.5)+(vac?.9:0)+(r()-.5)*.9;
+    out[date]={date,humeur:Math.max(1,Math.min(5,Math.round(m))),f,type,note:''};prev=f;
   }
   return out;
 }
@@ -414,11 +418,23 @@ async function removeDay(){
 }
 
 /* ---------- Analyse ---------- */
-function impactOf(list,f){
+/* lag=0 : humeur du jour même ; lag=1 : humeur du lendemain (il faut deux jours notés d'affilée). */
+function impactOf(list,f,lag,byDate){
   const k=f.k,lo=[],hi=[],by=[[],[],[],[]];
-  list.forEach(e=>{let v=e.f&&e.f[k];if(f.bin)v=v?1:0;if(v==null)return;by[v]&&by[v].push(e.humeur);(v>=(f.bin?1:2)?hi:lo).push(e.humeur)});
-  return{lo,hi,by,ok:lo.length>=3&&hi.length>=3,diff:lo.length&&hi.length?mean(hi)-mean(lo):0};
+  list.forEach(e=>{
+    let v=e.f&&e.f[k];if(f.bin)v=v?1:0;if(v==null)return;
+    const t=lag?byDate[isoFromNum(dayNum(e.date)+1)]:e;if(!t)return;
+    by[v]&&by[v].push(t.humeur);(v>=(f.bin?1:2)?hi:lo).push(t.humeur)});
+  return{lag,lo,hi,by,ok:lo.length>=3&&hi.length>=3,diff:lo.length&&hi.length?mean(hi)-mean(lo):0};
 }
+/* Choisit, pour un facteur, l'effet à afficher selon le mode : jour même, lendemain, ou le plus net des deux. */
+function pickImpact(same,next,mode){
+  if(mode==='0')return same;
+  if(mode==='1')return next;
+  /* le lendemain ne l'emporte que s'il est nettement plus marqué, pour ne pas retenir un simple hasard */
+  return next.ok&&(!same.ok||Math.abs(next.diff)>=Math.abs(same.diff)+.25)?next:same;
+}
+const signed=x=>Math.abs(x)<.05?'0,0':(x>0?'+':'−')+fr(Math.abs(x));
 function renderAnalyse(){
   const real=Object.values(S.entries),nReal=real.length;
   const useDemo=S.demo||(S.loaded&&nReal===0);
@@ -427,7 +443,11 @@ function renderAnalyse(){
   $('demoBanner').hidden=!useDemo;
   $('demoText').textContent=nReal?'Vos '+nReal+' jour'+(nReal>1?'s':'')+' restent enregistrés.':'Elles disparaissent dès votre premier soir noté.';
   const tg=$('demoToggle');tg.hidden=!nReal;tg.textContent='Revenir à mes données';
-  const imps=FACTORS.map(f=>({f,...impactOf(list,f)}));
+  const byDate={};list.forEach(e=>{byDate[e.date]=e});
+  const mode=S.lagMode;
+  $('lagMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lag===mode));
+  $('impIntro').textContent=(mode==='1'?"Effet sur l'humeur du lendemain":mode==='0'?"Effet sur l'humeur du jour même":"Pour chaque facteur, l'effet le plus net entre le jour même et le lendemain")+" : écart d'humeur moyen entre les jours à 2–3 étoiles et les jours à 0–1 étoile (pour le cœur : jours avec ou sans). Touchez une ligne pour le détail.";
+  const imps=FACTORS.map(f=>{const same=impactOf(list,f,0,byDate),next=impactOf(list,f,1,byDate);return{f,same,next,...pickImpact(same,next,mode)}});
   const ok=imps.filter(x=>x.ok).sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff));
   const best=ok.filter(x=>x.diff>0).sort((a,b)=>b.diff-a.diff)[0],worst=ok.filter(x=>x.diff<0).sort((a,b)=>a.diff-b.diff)[0];
   /* tuiles */
@@ -435,26 +455,28 @@ function renderAnalyse(){
   const tile=(k,v,s,txt)=>{const t=el('div','tile');t.append(el('div','k',k),el('div','v num'+(txt?' txt':''),v),el('div','s',s));tiles.append(t)};
   tile('Humeur moyenne',n?fr(mean(list.map(e=>e.humeur))):'–','sur 5 étoiles');
   tile('Jours notés',String(n),n?'depuis le '+shortDate(list[0].date):'aucun pour le moment');
-  tile('Ce qui aide le plus',best?best.f.n:'–',best?'+'+fr(best.diff)+' étoile quand il est élevé':'pas encore assez de jours',true);
-  tile('Ce qui pèse le plus',worst?worst.f.n:'–',worst?'−'+fr(-worst.diff)+' étoile quand il est élevé':'pas encore assez de jours',true);
+  tile('Ce qui aide le plus',best?best.f.n:'–',best?'+'+fr(best.diff)+' étoile '+(best.lag?'le lendemain':'le jour même'):'pas encore assez de jours',true);
+  tile('Ce qui pèse le plus',worst?worst.f.n:'–',worst?'−'+fr(-worst.diff)+' étoile '+(worst.lag?'le lendemain':'le jour même'):'pas encore assez de jours',true);
   /* barres divergentes */
   const box=$('impacts');box.textContent='';
   const D=Math.max(1,Math.ceil(Math.max(0,...ok.map(x=>Math.abs(x.diff)))*2)/2);
   ok.concat(imps.filter(x=>!x.ok)).forEach(x=>{
     const det=el('details','imp'),sm=el('summary');
-    const nm=el('span','n');nm.style.setProperty('--h',x.f.h);nm.append(icon(x.f.e,'mi'),x.f.n);sm.append(nm);
+    const nm=el('span','n');nm.style.setProperty('--h',x.f.h);nm.append(icon(x.f.e,'mi'),x.f.n);if(x.ok&&mode==='auto')nm.append(el('small','lag',x.lag?'le lendemain':'le jour même'));sm.append(nm);
     const tr=el('span','track');
     if(x.ok){const b=el('span','bar '+(x.diff>=0?'pos':'neg'));b.style.width=(Math.abs(x.diff)/D*50)+'%';tr.append(b)}
     sm.append(tr,el('span','val num',x.ok?(x.diff>=0?'+':'−')+fr(Math.abs(x.diff)):'…'));
     sm.title=x.ok?x.f.n+' : '+x.hi.length+(x.f.bin?' jours avec, ':' jours à 2–3 étoiles, ')+x.lo.length+(x.f.bin?' jours sans':' jours à 0–1 étoile'):'Pas encore assez de jours';
     det.append(sm);
     const lv=el('div','lv');
+    lv.append(el('div','both num','Jour même : '+(x.same.ok?signed(x.same.diff):'pas assez de jours')+'  ·  Lendemain : '+(x.next.ok?signed(x.next.diff):'pas assez de jours')));
+    lv.append(el('div','small muted',x.lag?"Humeur moyenne du lendemain, selon le niveau de la veille :":"Humeur moyenne du jour, selon le niveau :"));
     x.f.l.forEach((lab,i)=>{const a=x.by[i],r=el('div','r');r.append(el('span','',x.f.bin?lab:i+' · '+lab));const t=el('span','t');if(a.length){const b=el('i');b.style.width=(mean(a)/5*100)+'%';t.append(b)}
       r.append(t,el('span','num',a.length?fr(mean(a))+' ('+a.length+' j)':'aucun jour'));lv.append(r)});
     det.append(lv);box.append(det);
   });
   const ax=$('impAxis');ax.textContent='';const mid=el('div');mid.append(el('span','num','−'+fr(D,D%1?1:0)),el('span','','0'),el('span','num','+'+fr(D,D%1?1:0)));ax.append(el('span'),mid,el('span','',' '));
-  $('impNote').textContent=!n?'':ok.length<imps.length?'Les lignes marquées « … » demandent au moins 3 jours hauts et 3 jours bas pour être comparées.':n<21?'Tendances encore fragiles avec '+n+' jours notés.':'';
+  $('impNote').textContent=!n?'':ok.length<imps.length?'Les lignes marquées « … » demandent au moins 3 jours hauts et 3 jours bas pour être comparées'+(mode==='0'?'.':' ; pour le lendemain, il faut deux jours notés d\'affilée.'):n<21?'Tendances encore fragiles avec '+n+' jours notés.':'';
   renderTrend(list);renderStreaks(list);
   /* type de journée */
   const bt=$('byType');bt.textContent='';
@@ -648,6 +670,7 @@ function start(saved){
   buildForm();
   if(saved&&saved.draft&&saved.draft.date){S.draft=clone(saved.draft);S.dirty=!!saved.dirty}
   $('demoToggle').addEventListener('click',()=>{S.demo=false;renderAnalyse()});
+  $('lagMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lagMode=b.dataset.lag;renderAnalyse()});
   $('sync-on').addEventListener('click',enableSync);$('sync-test').addEventListener('click',testServer);$('sync-off').addEventListener('click',disableSync);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
   $('io-import').addEventListener('click',importData);$('io-export').addEventListener('click',exportData);
